@@ -402,9 +402,9 @@ describe("end-to-end simulation (fake mail, fake clock)", () => {
   it("sample event: scripted replies run the real pipeline end to end and nothing is emailed", async () => {
     const h = harness();
     const { run } = await createDemo(h.deps);
-    for (let s = 0; s <= 200; s += 10) {
+    for (let s = 0; s <= 180; s += 5) {
       await tick(h.deps);
-      h.advance(10 / 60);
+      h.advance(5 / 60);
     }
     expect(h.mailer.sent).toHaveLength(0);
     expect(await report(h, run.id)).toBe(
@@ -412,7 +412,7 @@ describe("end-to-end simulation (fake mail, fake clock)", () => {
     );
     const kinds = h.store.messages.filter((m) => m.run_id === run.id && m.direction === "out").map((m) => `${m.kind}:${m.guest_id ?? "host"}`);
     expect(kinds).toEqual(expect.arrayContaining(["clarify:G003", "escalation:G004", "final:host", "waitlist:G003", "reminder1:G004", "reminder2:G004"]));
-    // Vikram opts out at 70 s: reminder 1 (60 s) went before that, nothing after.
+    // Vikram opts out at 52 s: reminder 1 (30 s) went before that, nothing after.
     expect(kinds.filter((k) => k.endsWith(":G006"))).toEqual(["invite:G006", "reminder1:G006"]);
     expect(h.store.messages.every((m) => m.direction === "in" || m.status === "skipped")).toBe(true);
   });

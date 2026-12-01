@@ -210,6 +210,17 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 .result.bad b { color: var(--coral); }
 .fixes { margin: 10px 0; padding-left: 20px; display: grid; gap: 6px; }
 
+.demo-bar { position: sticky; top: 8px; z-index: 5; background: rgba(18, 34, 26, 0.96); backdrop-filter: blur(6px); border: 1px solid rgba(143, 180, 232, 0.5); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 18px; }
+.story { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 0; border-left: 2px solid var(--line-2); margin-left: 16px; }
+.story-step { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 0 0 22px 0; margin-left: -19px; animation: story-in .5s ease both; }
+.story-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--card-2); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 17px; }
+.story-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-top: 5px; }
+.story-wait { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; padding: 4px 0 8px 22px; }
+.dot-live { width: 9px; height: 9px; border-radius: 50%; background: var(--green); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes story-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .story-step { animation: none; } .dot-live { animation: none; } }
+
 .demo-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; background: linear-gradient(135deg, #1a2f1f 0%, var(--card) 70%); border: 1px solid rgba(224, 184, 103, 0.45); border-radius: var(--radius); padding: 22px 24px; }
 .demo-card > div { flex: 1 1 380px; min-width: 0; }
 .sample-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: -16px; padding: 0 4px; }

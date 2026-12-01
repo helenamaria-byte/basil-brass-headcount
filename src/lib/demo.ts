@@ -25,17 +25,18 @@ const GUESTS: [string, string, string, boolean][] = [
 
 /** [guest, seconds after start, what they write]. Rohan (VIP) never replies. */
 const SCRIPT: [string, number, string][] = [
-  ["G001", 20, "Yes! Bringing my husband, we're both vegetarian."],
-  ["G002", 35, "Sorry, can't make it, I'm travelling that week."],
-  ["G003", 45, "maybe, let me check"],
-  ["G005", 55, "Me + two colleagues, one of them is Jain."],
-  ["G006", 70, "Please stop emailing me."],
-  ["G007", 85, "haan aa raha hoon, wife ke saath"],
-  ["G003", 110, "Yes, just me!"],
-  ["G008", 125, "I am out of the office until Monday with limited access to email."],
+  ["G001", 12, "Yes! Bringing my husband, we're both vegetarian."],
+  ["G002", 22, "Sorry, can't make it, I'm travelling that week."],
+  ["G003", 30, "maybe, let me check"],
+  ["G005", 42, "Me + two colleagues, one of them is Jain."],
+  ["G006", 52, "Please stop emailing me."],
+  ["G007", 64, "haan aa raha hoon, wife ke saath"],
+  ["G008", 74, "I am out of the office until Monday with limited access to email."],
+  ["G003", 90, "Yes, just me!"],
 ];
 
-export const DEMO = { capacity: 7, gap: 1, window: 3 };
+/** Gap and window are in minutes: 30 s between reminders, RSVPs close after 2 min 30 s. */
+export const DEMO = { capacity: 7, gap: 0.5, window: 2.5, totalSeconds: 150 };
 
 export async function createDemo(deps: Deps) {
   const { run, guests } = await startRun(

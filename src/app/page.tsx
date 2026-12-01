@@ -69,10 +69,10 @@ export default async function Home() {
         <section className="demo-card" aria-label="Demo">
           <div>
             <div className="eyebrow brass">New here? Start with the demo</div>
-            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>See the desk handle a dinner in two minutes</h2>
+            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>Watch it run, start to finish, on its own</h2>
             <p className="sub small" style={{ margin: 0 }}>
-              Eight guests reply in their own words: a yes with a plus-one, a maybe, a decline, someone who asks to stop, Hinglish, an out-of-office, and a VIP who stays silent. You watch
-              the desk read, answer, chase, seat and report. Nothing is really emailed.
+              One click, then sit back for two and a half minutes. Eight guests reply in their own words (a yes with a plus-one, a maybe, a decline, someone who asks to stop, Hinglish,
+              an out-of-office, and a VIP who stays silent) while the page narrates what the desk does: read, answer, chase, seat, report. Nothing is really emailed.
             </p>
           </div>
           <SampleButton className="btn brass" label="▶ Start the demo" />

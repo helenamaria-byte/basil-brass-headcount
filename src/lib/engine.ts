@@ -352,7 +352,9 @@ async function sendReminders(deps: Deps, ctx: Ctx, run: Run) {
         canEmailGuest(g) &&
         // test-domain guests still get a reminder *recorded* (sendOnce never actually sends to them)
         !g.bounced &&
-        (k === 1 || !g.last_reminder_at || now.getTime() - new Date(g.last_reminder_at).getTime() >= config.MIN_MINUTES_BETWEEN_REMINDERS * 60000),
+        (k === 1 ||
+          !g.last_reminder_at ||
+          now.getTime() - new Date(g.last_reminder_at).getTime() >= Math.min(config.MIN_MINUTES_BETWEEN_REMINDERS, run.gap_min ?? config.MIN_MINUTES_BETWEEN_REMINDERS) * 60000),
     );
     if (eligible.length === 0) continue;
     if (!inviteIds) {

@@ -63,6 +63,53 @@ export function Countdown({ to, done = "closing…", className }: { to: string; 
   );
 }
 
+/** Demo progress: elapsed / total with a bar, and what the desk is doing right now. */
+export function DemoBar({ startedAt, closesAt, done, now: nowText }: { startedAt: string; closesAt: string; done: boolean; now: string }) {
+  const start = new Date(startedAt).getTime();
+  const end = new Date(closesAt).getTime();
+  const [t, setT] = useState<number | null>(null);
+  useEffect(() => {
+    setT(Date.now());
+    const id = setInterval(() => setT(Date.now()), 500);
+    return () => clearInterval(id);
+  }, []);
+  const total = Math.max(1, end - start);
+  const el = done ? total : Math.min(total, Math.max(0, (t ?? start) - start));
+  const m = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}`;
+  return (
+    <div className="demo-bar" role="status">
+      <div className="row between">
+        <span>
+          <b className="blue">{done ? "Demo finished" : "Demo running"}</b> <span className="sub small">· nothing to click, it plays by itself</span>
+        </span>
+        <span className="mono small" suppressHydrationWarning>
+          {m(el)} / {m(total)}
+        </span>
+      </div>
+      <div className="bar" style={{ margin: "10px 0" }}>
+        <i style={{ width: `${(el / total) * 100}%`, background: done ? "var(--blue)" : "var(--green)", transition: "width .5s linear" }} />
+      </div>
+      <div className="small" style={{ color: "var(--ink-2)" }}>
+        {done ? "That was the whole flow: upload, invite, chase, read, answer, seat, report." : `Now: ${nowText}`}
+      </div>
+    </div>
+  );
+}
+
+/** Keeps the newest step of the story in view while the demo plays. */
+export function AutoScroll({ count, enabled }: { count: number; enabled: boolean }) {
+  const end = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (enabled) end.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [count, enabled]);
+  return <div ref={end} aria-hidden="true" />;
+}
+
 /** Starts (or reopens) the built-in sample event and goes to it. */
 export function SampleButton({ className = "btn ghost", label = "Try a sample event" }: { className?: string; label?: string }) {
   const router = useRouter();

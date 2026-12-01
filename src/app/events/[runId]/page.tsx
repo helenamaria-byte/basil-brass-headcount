@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AutoRefresh, CopyButton, Countdown } from "@/components/client";
+import { AutoRefresh, CopyButton, Countdown, DemoBar } from "@/components/client";
+import { DemoStory } from "@/components/DemoStory";
 import { Ring, RunStatusPill, SetupNeeded, StatusPill, Vip } from "@/components/ui";
 import { reminderDueTimes } from "@/lib/engine";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
@@ -31,17 +32,19 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
   return (
     <>
-      {live ? <AutoRefresh seconds={10} /> : null}
+      {live ? <AutoRefresh seconds={isDemo(run) ? 4 : 10} /> : null}
       <Link href="/events" className="back">
         ← Events
       </Link>
       <Header v={v} />
       {isDemo(run) ? (
-        <div className="demo-banner">
-          <b>Sample event.</b> The guests use test addresses and their replies are scripted, but everything else is the real desk: Gemini reads each reply, the desk answers, chases,
-          seats and writes the report. Nothing is actually emailed; each email is recorded so you can read it.{" "}
-          {live ? "Replies arrive over about two minutes; RSVPs close after three." : null}
-        </div>
+        <>
+          <DemoBar startedAt={run.started_at!} closesAt={run.closes_at!} done={run.status === "closed"} now={v.next.title} />
+          <div className="demo-banner">
+            <b>Sample event.</b> The guests use test addresses and their replies are scripted. Everything else is the real desk: Gemini reads each reply, the desk answers, chases, seats
+            and writes the report. Nothing is actually emailed; every email is recorded so you can read it.
+          </div>
+        </>
       ) : null}
 
       {run.status === "rejected" ? (
@@ -52,6 +55,15 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           <Summary v={v} />
           <div className="spacer" />
           <Stepper v={v} />
+          {isDemo(run) ? (
+            <>
+              <div className="spacer" />
+              <DemoStory v={v} />
+              <h2 className="section-title" style={{ marginTop: 36 }}>
+                Explore the data
+              </h2>
+            </>
+          ) : null}
 
           {/* Layer 2: depth, one tab at a time */}
           <nav className="tabs" aria-label="Event sections">

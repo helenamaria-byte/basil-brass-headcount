@@ -19,6 +19,7 @@ export function Nav() {
       <Link className={on("/events")} href="/events">Events</Link>
       <Link className={on("/guests")} href="/guests">Guests</Link>
       <Link className={on("/reports")} href="/reports">Reports</Link>
+      <Link className={on("/tour")} href="/tour">▶ Tour</Link>
       <Link className={on("/how")} href="/how">How it works</Link>
     </nav>
   );

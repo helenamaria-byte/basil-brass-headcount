@@ -74,14 +74,23 @@ export default async function Home() {
           </p>
         </div>
 
-        <Upload />
-
-        <p className="sub small" style={{ margin: "-8px 0 0" }}>
-          New here?{" "}
-          <Link href="/tour" className="brass">
-            Watch the whole flow in about a minute →
+        <section className="demo-card" aria-label="Tour">
+          <div>
+            <div className="eyebrow brass">New here?</div>
+            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>
+              Watch the whole flow in about a minute
+            </h2>
+            <p className="sub small" style={{ margin: 0 }}>
+              A cursor walks through it for you, front and back: upload, the email going out through Gmail, a guest's inbox and reply, the desk reading it, the live summary, the final
+              headcount, and the Excel the host sends to the caterer. Nothing to click, nothing is sent.
+            </p>
+          </div>
+          <Link className="btn brass" href="/tour">
+            ▶ Play the tour
           </Link>
-        </p>
+        </section>
+
+        <Upload />
 
         <section className="gets" aria-label="What you get">
           <div>

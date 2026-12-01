@@ -1,0 +1,38 @@
+{
+  "name": "basil-brass-headcount",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Basil & Brass Headcount Desk: upload a guest list, the desk emails, chases, reads replies, seats within capacity and reports the final headcount to the host.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "eval": "tsx scripts/run-eval.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "@vercel/functions": "^3.12.0",
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.1",
+    "next": "^16.4.6",
+    "nodemailer": "^10.6.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

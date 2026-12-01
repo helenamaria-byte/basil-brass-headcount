@@ -1,0 +1,19 @@
+name: Scheduler backup tick
+
+# Backup to Supabase pg_cron (which calls /api/tick every minute).
+# GitHub may delay scheduled runs; that's fine, it's only the safety net.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/tick
+        run: |
+          curl -sS -m 70 -X POST "${{ secrets.APP_URL }}/api/tick" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -H "content-type: application/json" || echo "tick call failed (pg_cron is the primary scheduler)"

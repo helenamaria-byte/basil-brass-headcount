@@ -1,0 +1,53 @@
+import type { Guest, LogEntry, Message, Run } from "../types";
+
+export type NewRun = Omit<Run, "id" | "created_at">;
+export type NewGuest = Omit<Guest, "id">;
+export type NewMessage = Omit<Message, "id" | "created_at">;
+
+/**
+ * All persistent state. Two implementations: Supabase (production) and memory (tests/simulation).
+ * Idempotency lives here: claimMessage and claimInbound are insert-if-absent on unique keys.
+ */
+export interface Store {
+  insertRun(run: NewRun): Promise<Run>;
+  updateRun(id: string, patch: Partial<Run>): Promise<void>;
+  getRun(id: string): Promise<Run | null>;
+  listRuns(limit?: number): Promise<Run[]>;
+  /** Runs with status active or closing. */
+  liveRuns(): Promise<Run[]>;
+
+  insertGuests(guests: NewGuest[]): Promise<Guest[]>;
+  getGuests(runId: string): Promise<Guest[]>;
+  updateGuest(id: string, patch: Partial<Guest>): Promise<void>;
+  /** Guests with this (lowercased) email in any run, newest runs first. */
+  findGuestsByEmail(email: string): Promise<Guest[]>;
+  /** Guests across all runs (for the Guests tab), newest first. */
+  listAllGuests(limit?: number): Promise<Guest[]>;
+
+  /** Inserts the message unless (run_id, dedupe_key) already exists. Returns null if it already existed. */
+  claimMessage(msg: NewMessage): Promise<Message | null>;
+  insertMessage(msg: NewMessage): Promise<Message>;
+  updateMessage(id: string, patch: Partial<Message>): Promise<void>;
+  deleteMessage(id: string): Promise<void>;
+  getMessages(runId: string): Promise<Message[]>;
+  /** Outbound messages whose smtp_message_id is one of these. */
+  findMessagesBySmtpIds(ids: string[]): Promise<Message[]>;
+  recentMessages(limit: number): Promise<Message[]>;
+
+  /** Records an inbound Message-ID. Returns false if it was already processed. */
+  claimInbound(messageId: string): Promise<boolean>;
+  /** Removes an inbound claim (processing failed, retry next tick). */
+  releaseInbound(messageId: string): Promise<void>;
+  seenInbound(ids: string[]): Promise<Set<string>>;
+
+  log(entry: Omit<LogEntry, "id" | "at"> & { at?: string }): Promise<void>;
+  getLogs(runId: string | null, limit?: number): Promise<LogEntry[]>;
+
+  /**
+   * Takes the global tick lock if free. With minIntervalSec, also refuses if a tick started that recently
+   * (used for lazy ticks from page views). Returns a token, or null if not acquired.
+   */
+  tryLock(leaseSec: number, minIntervalSec?: number): Promise<string | null>;
+  releaseLock(token: string): Promise<void>;
+  lastTickAt(): Promise<string | null>;
+}

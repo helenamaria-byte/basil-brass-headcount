@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { AutoRefresh, Countdown, SampleButton } from "@/components/client";
+﻿import Link from "next/link";
+import { AutoRefresh, Countdown } from "@/components/client";
 import { SetupNeeded } from "@/components/ui";
 import { Upload } from "@/components/Upload";
 import { isDemo } from "@/lib/demo";
@@ -15,7 +15,7 @@ export default async function Home() {
   const store = getStore();
   kickTick();
   const all = (await store.listRuns(80)).filter((r) => r.status !== "superseded");
-  // Demo runs are test data: they never appear under "Needs you" or "Your events". They live under Events → Demo.
+  // Demo runs are test data: they never appear under "Needs you" or "Your events". They live under Events â†’ Demo.
   const demoRuns = all.filter(isDemo);
   const runs = all.filter((r) => !isDemo(r));
   const liveDemo = demoRuns.find((r) => r.status === "active" || r.status === "closing");
@@ -73,28 +73,21 @@ export default async function Home() {
               ? `The desk is chasing ${chasing} guest${chasing === 1 ? "" : "s"} for you right now.`
               : "Upload a guest list. The desk emails everyone, chases replies and sends you the final number."}{" "}
             <Link href="/how" className="brass small">
-              How it works →
+              How it works â†’
             </Link>
           </p>
         </div>
-        <section className="demo-card" aria-label="Demo">
+        <section className="demo-card" aria-label="Tour">
           <div>
-            <div className="eyebrow brass">New here? Start with the demo</div>
-            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>Watch it run, start to finish, in under a minute</h2>
+            <div className="eyebrow brass">New here?</div>
+            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>Watch the whole flow in 45 seconds</h2>
             <p className="sub small" style={{ margin: 0 }}>
-              One click, then sit back. Three made-up guests, three cases: a yes with a plus-one, a &ldquo;maybe&rdquo; that becomes a yes after one question, and a VIP who stays silent and
-              gets escalated. Track it live: who replied, what the desk understood, what it sent. Demo emails only ever go to three sandbox test inboxes set up by the owner, never to anyone
-              else, and every one is marked DEMO. Your own uploads are separate.
+              A cursor walks through it for you: upload, confirm, guests reply, the desk understands, seating, final headcount, Excel for the caterer. Nothing to click, nothing is sent.
             </p>
-            {liveDemo ? (
-              <p className="small" style={{ margin: "8px 0 0" }}>
-                <Link href={`/events/${liveDemo.id}`} className="brass">
-                  A demo is running now: open it →
-                </Link>
-              </p>
-            ) : null}
           </div>
-          <SampleButton className="btn brass" label="▶ Start the demo" />
+          <Link className="btn brass" href="/tour">
+            ▶ Play the tour
+          </Link>
         </section>
 
         <Upload />
@@ -121,7 +114,7 @@ export default async function Home() {
             <ul className="needs">
               {needs.slice(0, 5).map((n, i) => (
                 <li key={i} className={n.tone}>
-                  <Link href={n.href}>{n.text} →</Link>
+                  <Link href={n.href}>{n.text} â†’</Link>
                 </li>
               ))}
             </ul>
@@ -138,7 +131,7 @@ export default async function Home() {
           </div>
           {demoRuns.length ? (
             <p className="sub tiny" style={{ marginTop: 14 }}>
-              {demoRuns.length} demo run{demoRuns.length === 1 ? "" : "s"} hidden from this list ·{" "}
+              {demoRuns.length} demo run{demoRuns.length === 1 ? "" : "s"} hidden from this list Â·{" "}
               <Link href="/events?show=demo" className="brass">
                 see demo runs
               </Link>
@@ -165,7 +158,7 @@ function outputs(run: Run, guests: Guest[]): string {
     const over = Math.max(0, counts(run, guests).seatsCommitted - (run.capacity ?? 0));
     if (over > 0) bits.push(`${over} seat${over === 1 ? "" : "s"} over capacity: waitlist at close`);
   }
-  return bits.join(" · ");
+  return bits.join(" Â· ");
 }
 
 function EventCard({ run, guests }: { run: Run; guests: Guest[] }) {
@@ -177,16 +170,16 @@ function EventCard({ run, guests }: { run: Run; guests: Guest[] }) {
     tag = ["green", "Live"];
     line = (
       <>
-        {Math.min(c.seatsCommitted, run.capacity ?? 0)} of {run.capacity} seats · {yet} yet to reply · closes in <Countdown to={run.closes_at!} />
+        {Math.min(c.seatsCommitted, run.capacity ?? 0)} of {run.capacity} seats Â· {yet} yet to reply Â· closes in <Countdown to={run.closes_at!} />
       </>
     );
   } else if (run.status === "closing") {
     tag = ["brass", "Closing"];
-    line = "Seating guests and sending your final headcount…";
+    line = "Seating guests and sending your final headcountâ€¦";
   } else {
     tag = ["blue", "Done"];
     const total = /Total headcount: (\d+)/.exec(run.report_text ?? "")?.[1] ?? c.seatsCommitted;
-    line = `Final: ${total} of ${run.capacity} seats · ${fmtDateTimeIST(run.closed_at)}`;
+    line = `Final: ${total} of ${run.capacity} seats Â· ${fmtDateTimeIST(run.closed_at)}`;
   }
   const extra = outputs(run, guests);
   return (
@@ -198,11 +191,11 @@ function EventCard({ run, guests }: { run: Run; guests: Guest[] }) {
         <span className="ecard-line">{line}</span>
         {extra ? <span className="ecard-line tiny">{extra}</span> : null}
       </span>
-      <span className="sub">→</span>
+      <span className="sub">â†’</span>
     </Link>
     {run.status === "closed" ? (
       <a className="ecard-dl" href={`/api/events/${run.id}/xlsx`}>
-        ⬇ Excel for caterer
+        â¬‡ Excel for caterer
       </a>
     ) : null}
     </div>

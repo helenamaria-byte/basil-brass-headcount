@@ -58,6 +58,44 @@ export default async function Home() {
         </div>
         <Upload />
 
+        <section className="how" aria-label="How the desk works">
+          <ol className="steps">
+            <li>
+              <b>Invites</b>
+              <span>Every guest gets one email: coming? anyone with you? food needs?</span>
+            </li>
+            <li>
+              <b>Chases</b>
+              <span>Quiet guests get up to two nudges. A &ldquo;no&rdquo; or &ldquo;stop&rdquo; is never emailed again.</span>
+            </li>
+            <li>
+              <b>Reads &amp; answers</b>
+              <span>Replies in plain words are understood and answered. Unsure? One follow-up question.</span>
+            </li>
+            <li>
+              <b>Seats &amp; reports</b>
+              <span>VIPs first, then by reply time, never over capacity. You get the final number.</span>
+            </li>
+          </ol>
+          <figure className="sample">
+            <figcaption className="tiny sub">
+              When RSVPs close, this lands in your inbox · <span className="mono">[EV-01] Final headcount</span>
+            </figcaption>
+            <pre className="report">{`G001 | ATTENDING | 2
+G002 | DECLINED | 0
+G003 | WAITLISTED | 0
+G004 | NO_REPLY | 0
+
+Total headcount: 2
+
+Dietary requirements:
+Vegetarian: 2`}</pre>
+            <p className="tiny sub" style={{ margin: "8px 0 0" }}>
+              A VIP who never replied (like G004) also gets you a separate <span className="mono">ESCALATION [G004]</span> email first. The desk never contacts the caterer.
+            </p>
+          </figure>
+        </section>
+
         {needs.length ? (
           <section>
             <h2 className="section-title">Needs you</h2>

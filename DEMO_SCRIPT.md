@@ -11,7 +11,7 @@ Read this aloud while you share your screen. Text in *italics* is what you do. P
    - `G004 · Rohan Mehta · you+rohan@… · Yes` (the VIP who will stay silent)
    - Event sheet: `EV-DEMO · Annual Client Dinner · 3 · <your Gmail> · 2 · 6` (capacity 3, reminder after 2 min, window 6 min).
 2. Make a second, broken copy: delete Rohan's email and clear the host_email cell.
-3. Open three tabs: the live site, your Gmail inbox, and the GitHub repo.
+3. Open two tabs: the live site and your Gmail inbox.
 
 ---
 
@@ -19,56 +19,54 @@ Read this aloud while you share your screen. Text in *italics* is what you do. P
 
 Basil & Brass runs about fifteen client dinners a month. Today someone emails every guest, chases the people who don't answer, decodes replies like "will bring my wife" or "maybe, let me check", and keeps a spreadsheet. One event in three ends with the wrong number, and the caterer over-orders: forty to sixty thousand rupees each time.
 
-This is the Headcount Desk. The host uploads the guest list, and nobody on the team chases anyone again.
+This is the Headcount Desk. The host does one thing, upload the list, and gets one thing back: the right number.
 
-## 2. Upload (30 s)
+## 2. Upload (25 s)
 
-*Click "+ New event". Drag the demo file onto the drop zone.*
+*On the home page, drag the demo file onto "Drop your guest list here".*
 
-The desk checks the whole file first. It's valid, so there's no "Send" button: invitations go out straight away, and I land on the live event.
+The desk checks the whole file first. *(Point at the green line.)* "Looks good: 4 guests, 3 seats. Invitations are going out now." There's no Send button. It just starts.
 
-*Point at the countdown, the stepper and the guest table.*
+*Click "Open event".*
 
-The window closes in six minutes. Every guest has an invitation (*switch to Gmail and show one*): the subject starts with the event ID in brackets, it greets them by name and asks three things: are you coming, are you bringing anyone, any dietary needs.
+One big number and one sentence: how many seats are taken, who hasn't replied, and when RSVPs close. *(Switch to Gmail and show an invitation: the subject starts with the event ID, it greets the guest by name and asks three things.)*
 
-## 3. Live replies and the desk's answers (60 s)
+## 3. Replies (60 s)
 
 *In Gmail, reply to Neha's invitation:* "Yes! Bringing my husband, we're both vegetarian."
 *Reply to Kavya's:* "maybe, let me check"
 *Reply to Arjun's:* "Sorry, can't make it."
 
-*Back on the live page (it refreshes itself within a minute).*
+*Back on the event page (it updates itself within a minute).*
 
-The one AI step is reading these replies. Neha's reply is understood as attending, two seats, two vegetarian, and she's already had an answer in the same thread: "Noted: 2 seats." Kavya was unclear, so she got exactly one clarifying question. Arjun declined, so the desk will never email him again, not even a reply.
+Each guest has one line: what they said, and what the desk did about it. Neha: "Noted 2 seats, 2 Vegetarian." Kavya: "They weren't sure, so we asked them once to confirm." Arjun: "Declined. We won't email them again."
 
-*Reply to Kavya's clarifying email:* "Yes, just me."
+*Tap Neha's row.* Here's the whole email thread: our invitation, her reply, what the desk understood, and the answer it sent back in the same thread. Reading free text is the only AI step; everything else is plain rules.
 
-Now she's attending. The conversation panel shows every message and what the desk understood from it.
+*Reply to Kavya's clarifying email:* "Yes, just me." *(Her line flips to attending.)*
 
-Rohan is a VIP and hasn't answered. He's on the watch list, and after two minutes he gets a reminder, never more than two. *(Point at the activity feed.)* Everything the desk does is logged here.
+*Point at "Needs you".* Rohan is a VIP and hasn't replied. That's the only thing the page asks me to care about. He got one reminder after two minutes, and never more than two.
 
-## 4. Close, report and escalation (45 s)
+## 4. The result (45 s)
 
-*Wait for the countdown to hit zero (or cut the video and come back).*
+*Wait for the countdown to reach zero, or cut and come back.*
 
-The window has closed. *Show the final headcount view.* Capacity is three: VIPs first, then by reply time, and parties are never split. Neha's party of two and Kavya fill the three seats.
+RSVPs closed and the page turned into the answer: **3 attending** out of 3 seats, dietary needs underneath. VIPs get seats first, then guests in the order they replied, and parties are never split.
 
-*Switch to Gmail.* The host got two emails: first, a separate **ESCALATION [G004]**, because Rohan is a VIP who never replied. He isn't counted, and it's the host's call. Then the **Final headcount**: one line per guest, exactly in this format, the total, and the dietary counts. *(Show the email next to the "host's email" panel: they're identical, and so is the /report API.)*
+*Switch to Gmail.* I got two emails: first a separate **ESCALATION [G004]**, because Rohan is a VIP who never replied. He isn't counted; it's my call. Then the **Final headcount**: one line per guest in the exact format, the total, and the dietary counts. *(Back on the site, open "Details": the same email text is there.)*
 
-Guests who got seats received a confirmation; anyone who didn't fit would be told clearly they're on the waitlist.
+## 5. A bad file (25 s)
 
-## 5. An invalid file (25 s)
+*Drop the broken copy on the home page.*
 
-*Upload the broken copy.*
+If the file is wrong, nothing goes out. The desk lists every problem in plain words, here a guest with no email and no host email, and says how to fix each. If the host email had been valid, the host would get this list by email too.
 
-If the file doesn't make sense, nothing goes out to guests. The desk lists every problem at once: where it is, why it matters and how to fix it. Here there's no host email, so it can't email anyone and shows the list on screen. When the host email is valid, the host also gets the list by email.
+## 6. Why the host stays the human check (20 s)
 
-## 6. Why the host stays the human gate (20 s)
-
-The owner wanted the number sent straight to the caterer. The brief says no, and I agree: the desk talks to guests and the host only. It never contacts the caterer. The host checks the number, then uses **Copy for caterer** to pass it on. Automation does the chasing; a person signs off on the order.
+The owner wanted the number sent straight to the caterer. The desk never does that: it talks to guests and the host only. *(Click "Copy for caterer".)* I check the number, then I pass it on. The software does the chasing; a person signs off on the order.
 
 ## 7. Under the hood (10 s, optional)
 
 *Show the GitHub repo and `/api/health`.*
 
-The repo is public, every push is tested and deployed to Vercel automatically, and the health endpoint shows the exact commit that's live. A scheduler runs every minute so reminders and the report go out on time even when nobody has the page open.
+The repo is public, every push is tested and deployed automatically, and the health page shows the exact commit that's live. A scheduler runs every minute, so reminders and the report go out on time even when nobody has the page open.

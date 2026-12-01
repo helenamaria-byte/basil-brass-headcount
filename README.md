@@ -134,7 +134,12 @@ All defaults live in [`src/lib/config.ts`](src/lib/config.ts) so one line change
 
 ## Screens
 
-Home (needs-your-call, next event to close with countdown and seats ring, live events, latest replies with the desk's answers) · New event (drag-and-drop, template, "Paused before anything went out" with where / why it matters / how to fix for every problem) · Live event (countdown, stepper, replies ring, "the desk is on it", VIP watch list, per-guest conversation, seat map, activity, guest table with "Our reply") · Final headcount (headcount ring, VIP escalations, what the desk did, exact host email, seat plan, waitlist, **Copy for caterer**, **Download CSV**) · Events · Guests · Reports · Activity & scheduler (`/status`).
+The host has three moments (hand over the list, glance while it runs, get the number), so the UI is two screens that read top to bottom. The rules' nuance shows up as plain sentences only when it applies.
+
+1. **Home:** one drop zone. The file is checked in place: either "Looks good: 48 guests, 60 seats. Invitations are going out now" with **Open event**, or "Nothing was sent. Fix these things" with every problem in plain words. Below: **Needs you** (silent VIPs, blocked files, escalations) and **Your events**, one line each.
+2. **Event:** one big number and one sentence ("32 of 60 seats taken. 14 guests haven't replied; we'll remind them at 6:15"). Then **Needs you**, then **Guests**: name, status, what they said, what the desk did; tap a guest to see the email thread and what the desk understood. **Details** (timeline, seat plan, settings, the exact host email) is folded away. When RSVPs close, the same page becomes the result: the headcount, dietary needs, **Copy for caterer** and **Download CSV**.
+
+Footer links: All guests · Reports · Activity & scheduler (`/status`, every send and receive plus the last scheduler tick).
 
 ---
 

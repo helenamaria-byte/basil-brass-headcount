@@ -66,11 +66,19 @@ export default async function Home() {
             </Link>
           </p>
         </div>
+        <section className="demo-card" aria-label="Demo">
+          <div>
+            <div className="eyebrow brass">New here? Start with the demo</div>
+            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>See the desk handle a dinner in two minutes</h2>
+            <p className="sub small" style={{ margin: 0 }}>
+              Eight guests reply in their own words: a yes with a plus-one, a maybe, a decline, someone who asks to stop, Hinglish, an out-of-office, and a VIP who stays silent. You watch
+              the desk read, answer, chase, seat and report. Nothing is really emailed.
+            </p>
+          </div>
+          <SampleButton className="btn brass" label="▶ Start the demo" />
+        </section>
+
         <Upload />
-        <div className="sample-row">
-          <span className="sub small">No file handy? Watch the desk handle a sample dinner: 8 guests reply over about two minutes. Nothing is really emailed.</span>
-          <SampleButton className="btn ghost small" />
-        </div>
 
 
         {needs.length ? (

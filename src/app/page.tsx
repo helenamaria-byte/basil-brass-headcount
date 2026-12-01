@@ -45,16 +45,17 @@ export default async function Home() {
   return (
     <>
       {live.length ? <AutoRefresh seconds={15} /> : null}
-      <h1 className="display" style={{ marginBottom: 6 }}>
-        Get the headcount right.
-      </h1>
-      <p className="sub lead">
-        {chasing > 0
-          ? `The desk is chasing ${chasing} guest${chasing === 1 ? "" : "s"} for you right now.`
-          : "Upload a guest list. The desk emails everyone, chases replies and sends you the final number."}
-      </p>
-
       <div className="col">
+        <div className="intro">
+          <h1 className="display" style={{ marginBottom: 8 }}>
+            Get the headcount right.
+          </h1>
+          <p className="lead">
+            {chasing > 0
+              ? `The desk is chasing ${chasing} guest${chasing === 1 ? "" : "s"} for you right now.`
+              : "Upload a guest list. The desk emails everyone, chases replies and sends you the final number."}
+          </p>
+        </div>
         <Upload />
 
         {needs.length ? (

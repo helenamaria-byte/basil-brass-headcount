@@ -67,9 +67,14 @@ If the file is wrong, nothing goes out. The desk lists every problem in plain wo
 
 The owner wanted the number sent straight to the caterer. The desk never does that: it talks to guests and the host only. *(Click "Copy for caterer".)* I check the number, then I pass it on. The software does the chasing; a person signs off on the order.
 
-## Short on time? Use the sample event instead of steps 2–4
+## Short on time? Use the demo instead of steps 2–4
 
-*On Home, click "▶ Start the demo", then don't touch anything.* It plays by itself for two and a half minutes: eight guests on test addresses, seven seats. Their replies are scripted, but everything else is the real desk, and the page narrates each step as it happens and scrolls on its own. You'll see Neha say yes with her husband, Kavya say "maybe" then "yes", Vikram ask to stop, a Hinglish reply, an out-of-office, and Rohan (a VIP) stay silent; two reminders; then at close Kavya doesn't fit and is waitlisted, Rohan is escalated, and the final headcount appears. Talk over it, step by step. Nothing is actually emailed: say so on camera, and show one real email from step 2 if you can.
+*On Home, click "▶ Start the demo", then don't touch anything.* It plays by itself in under a minute with real email both ways: three guests and three cases. Everything but the guests' words is the real desk. The page narrates each step as it happens, tracks the three guests live, and scrolls on its own. You'll see:
+1. **Neha** reply "Yes! Bringing my husband, we're both vegetarian": understood as 2 seats, 2 vegetarian, answered in the same thread.
+2. **Kavya** reply "maybe, let me check": the desk asks her once to confirm; she answers "Yes, just me!" and is counted.
+3. **Rohan** (VIP) never replies: reminders, then at close a separate ESCALATION email and the final headcount.
+
+Talk over it, step by step, and open your inbox mid-demo to show the real emails arriving (the host report goes to the main address). Say plainly that the guests' replies are sent from the desk's own mailbox as stand-ins, since it can't send as their accounts. Everything after that is the genuine pipeline.
 
 ## 7. Under the hood (10 s, optional)
 

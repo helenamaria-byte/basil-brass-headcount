@@ -25,7 +25,7 @@ All routes return JSON on error (never an HTML crash page). No login anywhere.
 | `POST /api/tick` | Scheduler entry. Header `x-cron-secret: <CRON_SECRET>`. |
 | `GET /api/activity` | Every send, receive and decision across events. |
 | `GET /api/health` | `{"ok":true,"commit":"<git sha>",...}` |
-| `POST /api/demo` | Start (or reopen) the built-in sample event. Test addresses, scripted replies, nothing emailed. |
+| `POST /api/demo` | Start (or reopen) the built-in demo: 3 guests, 3 cases, about 50 seconds. With the private `DEMO_GUEST_EMAILS` / `DEMO_HOST_EMAIL` settings the emails are real; without them it uses test addresses and sends nothing. At most one new demo every 2 minutes. |
 
 **Upload accepted (201)**
 
@@ -137,7 +137,7 @@ All defaults live in [`src/lib/config.ts`](src/lib/config.ts) so one line change
 
 Layered: the first page is simple, and the depth lives one click behind it.
 
-**Try a sample event** (button under the upload box, or `POST /api/demo`): a built-in dinner with 8 guests on `example.com` test addresses, 7 seats and a 3-minute window. Scripted replies ("Yes! Bringing my husband, we're both vegetarian", "maybe, let me check" then "Yes, just me!", "Please stop emailing me", Hinglish, an out-of-office, and a VIP who never answers) arrive over two minutes and go through exactly the same code as real email: Gemini reads them, the desk answers, clarifies, chases, seats (one guest ends up waitlisted) and escalates the silent VIP. Every email is recorded and readable in the app but never sent. Only one sample runs at a time.
+**Start the demo** (card at the top of Home, or `POST /api/demo`): three guests, three cases, about 50 seconds, hands-off. Neha says yes with her husband (both vegetarian); Kavya says "maybe", is asked once to confirm, then says "Yes, just me!"; Rohan (VIP) never replies, gets reminders, and is escalated at close. Reminders every 12 s and a 40-second window are a time-lapse of the file's real timings. With the private `DEMO_GUEST_EMAILS` and `DEMO_HOST_EMAIL` settings the demo is **real email both ways**: the desk really emails those three inboxes and the host through Gmail, and each guest's reply is a real email into the desk mailbox (sent from it as a stand-in, since it can't send as their accounts), read over IMAP, understood by Gemini and answered. A live tracker and a narrated story update as it plays. Without those settings it uses `example.com` test addresses and sends nothing. The page masks inbox addresses, only one demo runs at a time, and a new one can start at most every 2 minutes. The demo drives itself with its own ~1-second background loop (the minute scheduler and page ticks still back it up).
 
 - **Home:** one drop zone, checked in place ("Looks good: 48 guests, 60 seats. Invitations are going out now" or "Nothing was sent. Fix these things"), then **Needs you** (silent VIPs, blocked files, escalations) and **Your events**, one line each.
 - **Event page:** first the answer in one glance: one big number, one sentence ("32 of 60 seats taken. 14 guests haven't replied; we'll remind them at 6:15"), and a progress stepper. When RSVPs close it becomes the result, with **Copy for caterer** and **Download CSV**. Then tabs:

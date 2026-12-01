@@ -8,6 +8,9 @@ export interface OutboundMail {
   messageId: string; // we set our own Message-ID so replies can be routed back
   inReplyTo?: string | null;
   references?: string[];
+  /** Sample event only: a stand-in guest reply. Omits the desk header so the inbox reads it like any guest email. */
+  asGuest?: boolean;
+  fromName?: string;
 }
 
 export interface Mailer {

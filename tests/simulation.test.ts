@@ -402,19 +402,46 @@ describe("end-to-end simulation (fake mail, fake clock)", () => {
   it("sample event: scripted replies run the real pipeline end to end and nothing is emailed", async () => {
     const h = harness();
     const { run } = await createDemo(h.deps);
-    for (let s = 0; s <= 180; s += 5) {
+    for (let s = 0; s <= 90; s += 2) {
       await tick(h.deps);
-      h.advance(5 / 60);
+      h.advance(2 / 60);
     }
     expect(h.mailer.sent).toHaveLength(0);
-    expect(await report(h, run.id)).toBe(
-      "G001 | ATTENDING | 2\nG002 | DECLINED | 0\nG003 | WAITLISTED | 0\nG004 | NO_REPLY | 0\nG005 | ATTENDING | 3\nG006 | DECLINED | 0\nG007 | ATTENDING | 2\nG008 | NO_REPLY | 0\n\nTotal headcount: 7\n\nDietary requirements:\nVegetarian: 2\nJain: 1",
-    );
+    expect(await report(h, run.id)).toBe("G001 | ATTENDING | 2\nG002 | ATTENDING | 1\nG003 | NO_REPLY | 0\n\nTotal headcount: 3\n\nDietary requirements:\nVegetarian: 2");
     const kinds = h.store.messages.filter((m) => m.run_id === run.id && m.direction === "out").map((m) => `${m.kind}:${m.guest_id ?? "host"}`);
-    expect(kinds).toEqual(expect.arrayContaining(["clarify:G003", "escalation:G004", "final:host", "waitlist:G003", "reminder1:G004", "reminder2:G004"]));
-    // Vikram opts out at 52 s: reminder 1 (30 s) went before that, nothing after.
-    expect(kinds.filter((k) => k.endsWith(":G006"))).toEqual(["invite:G006", "reminder1:G006"]);
+    expect(kinds).toEqual(expect.arrayContaining(["clarify:G002", "escalation:G003", "final:host", "confirm:G001", "confirm:G002", "reminder1:G003", "reminder2:G003"]));
     expect(h.store.messages.every((m) => m.direction === "in" || m.status === "skipped")).toBe(true);
+  });
+
+  it("sample event with real inboxes: replies are real emails through the mailer, read back and answered", async () => {
+    process.env.DEMO_GUEST_EMAILS = "a1@guests.in, a2@guests.in, a3@guests.in";
+    process.env.DEMO_HOST_EMAIL = "host@agency.in";
+    try {
+      const h = harness();
+      // A tiny loop-back: whatever the desk mails to itself shows up in the inbox, like Gmail would deliver it.
+      const send = h.mailer.send.bind(h.mailer);
+      h.mailer.send = async (m) => {
+        const r = await send(m);
+        if (m.asGuest && m.to === h.deps.deskAddress)
+          h.inbox.push({ from: h.deps.deskAddress, fromName: m.fromName, subject: m.subject, text: m.text, inReplyTo: m.inReplyTo ?? null, references: m.references ?? [], isOwn: false, messageId: m.messageId });
+        return r;
+      };
+      const { run, real } = await createDemo(h.deps);
+      expect(real).toBe(true);
+      for (let s = 0; s <= 90; s += 2) {
+        await tick(h.deps);
+        h.advance(2 / 60);
+      }
+      expect(await report(h, run.id)).toBe("G001 | ATTENDING | 2\nG002 | ATTENDING | 1\nG003 | NO_REPLY | 0\n\nTotal headcount: 3\n\nDietary requirements:\nVegetarian: 2");
+      // every email that left went to a guest inbox, the host, or (stand-in replies) the desk mailbox
+      expect(h.mailer.sent.every((m) => ["a1@guests.in", "a2@guests.in", "a3@guests.in", "host@agency.in", "desk@agency.in"].includes(m.to))).toBe(true);
+      expect(h.mailer.sent.filter((m) => m.asGuest)).toHaveLength(3); // the three scripted replies
+      expect(h.mailer.to("host@agency.in").map((m) => m.subject)).toEqual(["[SAMPLE] ESCALATION [G003]", "[SAMPLE] Final headcount"]);
+      expect(h.mailer.to("a2@guests.in").some((m) => /reply yes or no/.test(m.text))).toBe(true);
+    } finally {
+      delete process.env.DEMO_GUEST_EMAILS;
+      delete process.env.DEMO_HOST_EMAIL;
+    }
   });
 
   it("guards: the desk refuses to email anyone but the guest or host", async () => {

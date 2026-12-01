@@ -267,10 +267,10 @@ export async function notifyHostOfRejection(deps: Deps, run: Run): Promise<SendR
 // Tick
 // ---------------------------------------------------------------------------
 
-export async function tick(deps: Deps, opts: { lazy?: boolean } = {}): Promise<TickSummary> {
+export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: number } = {}): Promise<TickSummary> {
   const out: TickSummary = { inbound: 0, sent: 0, closed: [], errors: [], ms: 0 };
   const t0 = Date.now();
-  const token = await deps.store.tryLock(config.TICK_LOCK_SECONDS, opts.lazy ? config.LAZY_TICK_MIN_INTERVAL_SECONDS : 0);
+  const token = await deps.store.tryLock(config.TICK_LOCK_SECONDS, opts.lazy ? opts.minIntervalSec ?? config.LAZY_TICK_MIN_INTERVAL_SECONDS : 0);
   if (!token) {
     out.skipped = opts.lazy ? "recent tick or tick in progress" : "tick in progress";
     return out;
@@ -402,6 +402,28 @@ async function processDemoReplies(deps: Deps, ctx: Ctx) {
     if (!guest) continue;
     const invite = (await deps.store.getMessages(run.id)).find((m) => m.kind === "invite" && m.guest_id === d.guest_id);
     const ref = invite?.smtp_message_id ?? null;
+    // Real inbox: send the stand-in guest's reply as a genuine email into the desk mailbox, threaded to the
+    // invitation. The normal IMAP path then picks it up, reads it and answers, exactly like a real reply.
+    if (!guest.undeliverable && !guest.bounced && deps.deskAddress && invite?.status === "sent") {
+      try {
+        const esc = d.body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        await deps.mailer.send({
+          to: deps.deskAddress,
+          subject: `Re: ${E.inviteSubject(run)}`,
+          text: d.body,
+          html: `<div>${esc}</div>`,
+          messageId: `<sample-reply-${d.id}@basil-brass.desk>`,
+          inReplyTo: ref,
+          references: ref ? [ref] : [],
+          asGuest: true,
+          fromName: guest.name,
+        });
+        await deps.store.log({ run_id: run.id, guest_id: guest.guest_id, type: "sample_reply_sent", detail: `${guest.name || guest.guest_id} "writes back": a real email to the desk mailbox, now arriving over IMAP.` });
+        continue;
+      } catch (e) {
+        await deps.store.log({ run_id: run.id, guest_id: guest.guest_id, type: "sample_reply_fallback", detail: `Real reply email failed (${e instanceof Error ? e.message.slice(0, 80) : "error"}); delivering it directly instead.` });
+      }
+    }
     ctx.out.inbound++;
     await handleInbound(deps, ctx, {
       messageId: `<sample-${d.id}@sample.basil-brass.desk>`,

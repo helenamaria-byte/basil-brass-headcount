@@ -69,10 +69,10 @@ export default async function Home() {
         <section className="demo-card" aria-label="Demo">
           <div>
             <div className="eyebrow brass">New here? Start with the demo</div>
-            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>Watch it run, start to finish, on its own</h2>
+            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>Watch it run, start to finish, in under a minute</h2>
             <p className="sub small" style={{ margin: 0 }}>
-              One click, then sit back for two and a half minutes. Eight guests reply in their own words (a yes with a plus-one, a maybe, a decline, someone who asks to stop, Hinglish,
-              an out-of-office, and a VIP who stays silent) while the page narrates what the desk does: read, answer, chase, seat, report. Nothing is really emailed.
+              One click, then sit back. Three guests, three cases: a yes with a plus-one, a &ldquo;maybe&rdquo; that becomes a yes after one question, and a VIP who stays silent and gets
+              escalated. Real emails go out and replies come back, and you track it live: who replied, what the desk understood, what it sent.
             </p>
           </div>
           <SampleButton className="btn brass" label="▶ Start the demo" />

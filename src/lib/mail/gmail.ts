@@ -22,7 +22,7 @@ export class GmailMailer implements Mailer {
 
   async send(m: OutboundMail) {
     const info = await this.transport.sendMail({
-      from: { name: this.fromName, address: this.user },
+      from: { name: m.fromName ?? this.fromName, address: this.user },
       to: m.to,
       subject: m.subject,
       text: m.text,
@@ -30,7 +30,7 @@ export class GmailMailer implements Mailer {
       messageId: m.messageId,
       inReplyTo: m.inReplyTo ?? undefined,
       references: m.references && m.references.length ? m.references.join(" ") : undefined,
-      headers: { [DESK_HEADER]: "1" },
+      headers: m.asGuest ? {} : { [DESK_HEADER]: "1" },
     });
     return { messageId: normalizeMessageId(info.messageId) ?? m.messageId };
   }

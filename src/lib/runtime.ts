@@ -48,7 +48,7 @@ export function makeDeps(): Deps {
   };
 }
 
-export async function runTick(opts: { lazy?: boolean } = {}): Promise<TickSummary> {
+export async function runTick(opts: { lazy?: boolean; minIntervalSec?: number } = {}): Promise<TickSummary> {
   const deps = makeDeps();
   try {
     return await tick(deps, opts);
@@ -61,11 +61,11 @@ export async function runTick(opts: { lazy?: boolean } = {}): Promise<TickSummar
  * Lazy tick: every page view / API read nudges the scheduler without blocking the response.
  * Skipped if a tick ran in the last few seconds, so polling pages don't hammer Gmail.
  */
-export function kickTick(opts: { lazy?: boolean; retryIfBusy?: boolean } = { lazy: true }) {
+export function kickTick(opts: { lazy?: boolean; retryIfBusy?: boolean; minIntervalSec?: number } = { lazy: true }) {
   if (!setupStatus().db) return;
   const p = (async () => {
     for (let attempt = 0; attempt < (opts.retryIfBusy ? 4 : 1); attempt++) {
-      const r = await runTick({ lazy: opts.lazy });
+      const r = await runTick({ lazy: opts.lazy, minIntervalSec: opts.minIntervalSec });
       if (!r.skipped || !opts.retryIfBusy) return;
       await new Promise((res) => setTimeout(res, 4000));
     }

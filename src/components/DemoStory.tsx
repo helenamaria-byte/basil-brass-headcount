@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AutoScroll } from "@/components/client";
+import { StatusPill } from "@/components/ui";
 import { fmtTimeIST } from "@/lib/time";
 import type { Classification, Message } from "@/lib/types";
 import type { RunView } from "@/lib/views";
@@ -30,9 +31,16 @@ function understood(p: Classification | null): string {
   return `${bits.join(" · ")} (read by ${p.source === "llm" ? "Gemini" : "the rule-based fallback"})`;
 }
 
+/** a***@gmail.com: the page is public, so never show a full inbox address. */
+export function mask(email: string): string {
+  const [l, d] = email.split("@");
+  return `${l.slice(0, 1)}•••${l.length > 3 ? l.slice(-1) : ""}@${d}`;
+}
+
 /** The demo told as a story, built only from what really happened (messages and log). */
 export function buildStory(v: RunView): Step[] {
   const { run } = v;
+  const real = v.guests.some((g) => !g.undeliverable);
   const startMs = new Date(run.started_at!).getTime();
   const name = (gid: string | null) => v.guests.find((g) => g.guest_id === gid)?.name || gid || "a guest";
   const ts = (m: Message) => new Date(m.created_at).getTime();
@@ -53,11 +61,15 @@ export function buildStory(v: RunView): Step[] {
       at: Math.min(...invites.map(ts)),
       rank: 1,
       icon: "✉️",
-      title: `The desk invites all ${v.guests.length} guests`,
+      title: real ? `The desk emails all ${v.guests.length} guests, for real` : `The desk invites all ${v.guests.length} guests`,
       body: (
         <>
           <div className="bubble desk">{deskText(invites[0])}</div>
-          <div className="tiny sub">Every email greets the guest by name and starts with the event ID. (This demo records the emails instead of sending them.)</div>
+          <div className="tiny sub">
+            {real
+              ? `Sent through Gmail to ${v.guests.map((g) => mask(g.email)).join(", ")}. Every email greets the guest by name and starts with the event ID.`
+              : "Every email greets the guest by name and starts with the event ID. (This demo records the emails instead of sending them.)"}
+          </div>
         </>
       ),
     });
@@ -90,8 +102,10 @@ export function buildStory(v: RunView): Step[] {
       body: (
         <>
           <div className="bubble guest">“{m.body_text || "(empty)"}”</div>
+          {real ? <div className="tiny sub">A real email into the desk mailbox, picked up over IMAP (sent from the desk's own mailbox as a stand-in for {gname}).</div> : null}
           {p ? <span className="understood">understood: {understood(p)}</span> : null}
           {after}
+          {real && answer && answer.status === "sent" ? <div className="tiny green">✓ answer really sent to {mask(answer.to_email ?? "")}</div> : null}
         </>
       ),
     });
@@ -160,6 +174,54 @@ export function buildStory(v: RunView): Step[] {
     });
   }
   return steps.sort((a, b) => a.at - b.at || a.rank - b.rank);
+}
+
+/** Three guests, live: status, and the last thing the desk did for each. Plus real-email counters. */
+export function DemoTracker({ v }: { v: RunView }) {
+  const real = v.guests.some((g) => !g.undeliverable);
+  const sent = v.messages.filter((m) => m.direction === "out" && m.status === "sent").length;
+  const recv = v.messages.filter((m) => m.direction === "in").length;
+  return (
+    <section aria-label="Live tracking" className="tracker">
+      <div className="tracker-counts">
+        <div>
+          <div className="t-num">{real ? sent : 0}</div>
+          <div className="tiny sub">real emails sent</div>
+        </div>
+        <div>
+          <div className="t-num">{recv}</div>
+          <div className="tiny sub">replies received</div>
+        </div>
+        <div>
+          <div className="t-num">{v.counts.attending}</div>
+          <div className="tiny sub">coming</div>
+        </div>
+        <div>
+          <div className="t-num">{Math.min(v.counts.seatsCommitted, v.run.capacity ?? 0)}/{v.run.capacity}</div>
+          <div className="tiny sub">seats</div>
+        </div>
+      </div>
+      <div className="tracker-guests">
+        {v.guests.map((g) => (
+          <div key={g.id} className="tracker-guest">
+            <div className="row between">
+              <b>
+                {g.name} {g.vip ? <span className="vip">♛ VIP</span> : null}
+              </b>
+              <StatusPill label={g.label} />
+            </div>
+            <div className="tiny sub" style={{ marginTop: 4 }}>
+              {g.words ? `“${g.words.slice(0, 60)}”` : "no reply yet"}
+            </div>
+            <div className="tiny" style={{ color: "var(--ink-2)" }}>
+              Last: {g.ourReply}
+              {g.reminders ? ` · ${g.reminders} reminder${g.reminders === 1 ? "" : "s"}` : ""}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function DemoStory({ v }: { v: RunView }) {

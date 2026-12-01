@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AutoRefresh, CopyButton, Countdown, DemoBar } from "@/components/client";
-import { DemoStory } from "@/components/DemoStory";
+import { DemoStory, DemoTracker } from "@/components/DemoStory";
 import { Ring, RunStatusPill, SetupNeeded, StatusPill, Vip } from "@/components/ui";
 import { reminderDueTimes } from "@/lib/engine";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
@@ -25,14 +25,16 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   if (!/^[0-9a-f-]{36}$/i.test(runId)) notFound();
   const v = await loadRunView(getStore(), runId);
   if (!v) notFound();
-  kickTick();
   const { run } = v;
   const live = run.status === "active" || run.status === "closing";
+  // While a demo plays, nudge the scheduler every few seconds so replies and the close land on time.
+  kickTick(isDemo(run) && live ? { lazy: true, minIntervalSec: 3 } : undefined);
+  const real = v.guests.some((g) => !g.undeliverable);
   const tab: Tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as Tab) : "overview";
 
   return (
     <>
-      {live ? <AutoRefresh seconds={isDemo(run) ? 4 : 10} /> : null}
+      {live ? <AutoRefresh seconds={isDemo(run) ? 3 : 10} /> : null}
       <Link href="/events" className="back">
         ← Events
       </Link>
@@ -41,8 +43,18 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         <>
           <DemoBar startedAt={run.started_at!} closesAt={run.closes_at!} done={run.status === "closed"} now={v.next.title} />
           <div className="demo-banner">
-            <b>Sample event.</b> The guests use test addresses and their replies are scripted. Everything else is the real desk: Gemini reads each reply, the desk answers, chases, seats
-            and writes the report. Nothing is actually emailed; every email is recorded so you can read it.
+            {real ? (
+              <>
+                <b>Demo, with real email.</b> The desk really emails three test inboxes through Gmail. Each guest's reply is a real email back into the desk's mailbox (sent from that mailbox
+                as a stand-in, since it can't send as their accounts) and is read over IMAP like any reply. Gemini reads it, the desk answers, chases, seats and reports. Timings are a time-lapse
+                (reminder every 20 s, close after 50 s); a real event uses the file's own, e.g. 15 min and 45 min.
+              </>
+            ) : (
+              <>
+                <b>Sample event.</b> The guests use test addresses and their replies are simulated, so nothing is actually emailed; every email is recorded so you can read it. Everything else is the real
+                desk. Timings are a time-lapse.
+              </>
+            )}
           </div>
         </>
       ) : null}
@@ -52,8 +64,8 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       ) : (
         <>
           {/* Layer 1: the answer in one glance */}
-          <Summary v={v} />
-          <div className="spacer" />
+          {isDemo(run) ? <DemoTracker v={v} /> : <Summary v={v} />}
+          {isDemo(run) ? null : <div className="spacer" />}
           <Stepper v={v} />
           {isDemo(run) ? (
             <>

@@ -80,7 +80,7 @@ export function DemoBar({ startedAt, closesAt, done, now: nowText }: { startedAt
     <div className="demo-bar" role="status">
       <div className="row between">
         <span>
-          <b className="blue">{done ? "Demo finished" : "Demo running"}</b> <span className="sub small">· nothing to click, it plays by itself · time-lapse: a real event uses the file's own timings, e.g. reminders every 15 min and a 45-minute window</span>
+          <b className="blue">{done ? "Demo finished" : "Demo running"}</b> <span className="sub small">· nothing to click, it plays by itself</span>
         </span>
         <span className="mono small" suppressHydrationWarning>
           {m(el)} / {m(total)}

@@ -52,6 +52,10 @@ export class MemoryStore implements Store {
   async getGuests(runId: string) {
     return this.guests.filter((g) => g.run_id === runId).sort((a, b) => a.row_order - b.row_order).map((g) => ({ ...g, dietary: [...g.dietary] }));
   }
+  async getGuestById(id: string) {
+    const g = this.guests.find((x) => x.id === id);
+    return g ? { ...g, dietary: [...g.dietary] } : null;
+  }
   async updateGuest(id: string, patch: Partial<Guest>) {
     const g = this.guests.find((x) => x.id === id);
     if (g) Object.assign(g, patch);

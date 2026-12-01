@@ -679,7 +679,7 @@ function Conversations({ v, guestId }: { v: RunView; guestId?: string }) {
                       <span className="understood">
                         understood: {p.auto_reply ? "auto-reply, ignored" : p.intent === "yes" ? `coming · ${plural(1 + (p.plus_ones ?? 0), "seat")}` : p.intent === "no" ? "not coming" : p.intent}
                         {p.dietary?.length ? ` · ${p.dietary.map((d) => `${d.count} ${d.category}`).join(", ")}` : ""}
-                        {p.opt_out ? " · stop emailing" : ""} · by {p.source === "llm" ? "Gemini" : "rules"}
+                        {p.opt_out ? " · stop emailing" : ""} · by {p.source === "llm" ? "Gemini" : p.source === "form" ? "the RSVP form" : "rules"}
                       </span>
                     ) : null}
                   </div>

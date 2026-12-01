@@ -28,7 +28,7 @@ function understood(p: Classification | null): string {
   const bits = [p.intent === "yes" ? `coming · ${plural(1 + (p.plus_ones ?? 0), "seat")}` : p.intent === "no" ? "not coming" : p.intent === "maybe" ? "not sure yet" : "unclear"];
   if (p.dietary?.length) bits.push(p.dietary.map((d) => `${d.count} ${d.category}`).join(", "));
   if (p.opt_out) bits.push("asked to stop emails");
-  return `${bits.join(" · ")} (read by ${p.source === "llm" ? "Gemini" : "the rule-based fallback"})`;
+  return `${bits.join(" · ")} (read by ${p.source === "llm" ? "Gemini" : p.source === "form" ? "the RSVP form" : "the rule-based fallback"})`;
 }
 
 /** a***@gmail.com: the page is public, so never show a full inbox address. */

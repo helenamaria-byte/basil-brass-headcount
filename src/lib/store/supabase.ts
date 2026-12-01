@@ -55,6 +55,10 @@ export class SupabaseStore implements Store {
     }
     return out;
   }
+  async getGuestById(id: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+    return (check(await this.db.from("guests").select("*").eq("id", id).maybeSingle(), "getGuestById") as Guest | null) ?? null;
+  }
   async updateGuest(id: string, patch: Partial<Guest>) {
     check(await this.db.from("guests").update(patch).eq("id", id), "updateGuest");
   }

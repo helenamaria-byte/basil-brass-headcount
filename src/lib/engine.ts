@@ -523,7 +523,7 @@ function describe(c: Classification): string {
   return `${bits.join(" · ")} (${c.source}${c.reason ? `: ${c.reason}` : ""})`;
 }
 
-export async function handleInbound(deps: Deps, ctx: Ctx | null, mail: InboundMail) {
+export async function handleInbound(deps: Deps, ctx: Ctx | null, mail: InboundMail, precomputed?: Classification) {
   const { store } = deps;
   if (mail.isOwn) return; // a copy of an email this desk sent (when a guest address is our own mailbox)
 
@@ -596,7 +596,8 @@ export async function handleInbound(deps: Deps, ctx: Ctx | null, mail: InboundMa
 
   // ---- understand it ----
   const inbound = await store.insertMessage(inboundRow(deps, guest, mail, null));
-  const c = await deps.classifier.classify(mail.text, mail.subject);
+  // An answer submitted on the RSVP page is already structured: no reading needed.
+  const c = precomputed ?? (await deps.classifier.classify(mail.text, mail.subject));
   await store.updateMessage(inbound.id, { parsed: c });
   const cleaned = cleanReply(mail.text);
   if (c.auto_reply) {

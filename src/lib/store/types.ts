@@ -30,6 +30,7 @@ export interface Store {
 
   insertGuests(guests: NewGuest[]): Promise<Guest[]>;
   getGuests(runId: string): Promise<Guest[]>;
+  getGuestById(id: string): Promise<Guest | null>;
   updateGuest(id: string, patch: Partial<Guest>): Promise<void>;
   /** Guests with this (lowercased) email in any run, newest runs first. */
   findGuestsByEmail(email: string): Promise<Guest[]>;

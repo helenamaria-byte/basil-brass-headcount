@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import type { DietaryItem, Guest, Run, ValidationIssue } from "./types";
 import { fmtDateTimeIST, fmtTimeIST } from "./time";
 
@@ -39,6 +40,18 @@ const C = { green: "#2f5d3a", brass: "#8a6414", ink: "#1d2a22", muted: "#5b6659"
 const SANS = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
 const SERIF = "'Noto Serif',Georgia,'Times New Roman',serif";
 
+/** A guest's personal RSVP link: signed, so it can't be guessed or used for anyone else. */
+export function rsvpToken(guestId: string): string {
+  const secret = process.env.ADMIN_SECRET || process.env.CRON_SECRET || "";
+  return secret ? createHmac("sha256", secret).update(`rsvp:${guestId}`).digest("hex").slice(0, 32) : "";
+}
+export function rsvpUrl(guestId: string, answer?: "yes" | "no"): string | null {
+  const base = (process.env.APP_URL || "").replace(/\/$/, "");
+  const t = rsvpToken(guestId);
+  if (!base || !t || !guestId) return null;
+  return `${base}/rsvp/${guestId}?t=${t}${answer ? `&a=${answer}` : ""}`;
+}
+
 function replyLink(subject: string, body: string): string {
   return `mailto:${DESK}?subject=${encodeURIComponent(`Re: ${subject}`)}&body=${encodeURIComponent(body)}`;
 }
@@ -56,7 +69,7 @@ interface CardOpts {
   label: string; // "Invitation", "Reminder 2 of 2"
   title: string;
   run: Run;
-  guest: Pick<Guest, "name">;
+  guest: Pick<Guest, "name"> & { id?: string };
   paragraphs: string[];
   question?: string;
   /** Show the tap-to-reply buttons (yes / no, companions, dietary). */
@@ -79,7 +92,20 @@ function card(o: CardOpts): string {
   const paras = o.paragraphs.map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:${C.ink}">${esc(p)}</p>`).join("");
   const can = o.actions && DESK;
   const yes = "Yes, I'll be there. Just me, no dietary requirements.";
-  const buttons = can
+  // Preferred: both buttons open one RSVP page where everything is chosen together and sent with one tap.
+  const yesUrl = o.actions && o.guest.id ? rsvpUrl(o.guest.id, "yes") : null;
+  const noUrl = o.actions && o.guest.id ? rsvpUrl(o.guest.id, "no") : null;
+  const formButtons =
+    yesUrl && noUrl
+      ? `<p style="margin:18px 0 10px;font-size:17px;font-weight:700;color:${C.ink}">${esc(o.question ?? "Will you be joining us?")}</p>
+       <div>${button(yesUrl, "Yes, I'll be there", true)}${button(noUrl, "Sorry, I can't make it", false)}</div>
+       <div style="background:${C.sage};border:1px solid ${C.chip};border-radius:12px;padding:14px 16px;margin:10px 0 16px;font-size:15px;color:${C.ink}">
+         <b>Bringing someone, or any dietary requirements?</b> Tap an answer above. You'll choose everything together on one page (yes or no, how many guests, dietary needs) and send it once. Nothing is sent until you press <b>Send my answer</b>.
+       </div>`
+      : "";
+  const buttons = formButtons
+    ? formButtons
+    : can
     ? `<p style="margin:18px 0 10px;font-size:17px;font-weight:700;color:${C.ink}">${esc(o.question ?? "Will you be joining us?")}</p>
        <div>${button(replyLink(o.subject, yes), "Yes, I'll be there", true)}${button(replyLink(o.subject, "Sorry, I can't make it."), "Sorry, I can't make it", false)}</div>
        <div style="background:${C.sage};border:1px solid ${C.chip};border-radius:12px;padding:16px 16px 8px;margin:10px 0 16px">

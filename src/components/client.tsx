@@ -4,6 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+/** Guests' RSVP pages are standalone: no host navigation around them. */
+export function HideOnRsvp({ children }: { children: React.ReactNode }) {
+  const p = usePathname() || "/";
+  return p.startsWith("/rsvp") ? null : <>{children}</>;
+}
+
 export function Nav() {
   const p = usePathname() || "/";
   const on = (href: string) => ((href === "/" ? p === "/" : p.startsWith(href)) ? "on" : "");

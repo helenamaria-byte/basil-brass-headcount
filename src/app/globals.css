@@ -245,6 +245,43 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 .convo-item:hover { text-decoration: none; background: var(--card-2); }
 .convo-item.on { background: var(--card-2); outline: 1px solid var(--line-2); }
 
+/* Guest RSVP page: light, big touch targets, mobile first */
+.rs-page { position: fixed; inset: 0; overflow-y: auto; background: #f6f1e8; color: #1d2a22; font-family: var(--body); z-index: 100; padding: 18px 12px 40px; }
+.rs-card { max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid #e8e1d0; border-left: 5px solid #2f5d3a; border-radius: 14px; padding: 24px 22px; }
+.rs-kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #8a6414; }
+.rs-kicker.rs-green { color: #2f5d3a; letter-spacing: .08em; margin-bottom: 8px; }
+.rs-title { font-family: 'Noto Serif', Georgia, serif; font-weight: 400; font-size: clamp(28px, 7vw, 36px); line-height: 1.15; color: #2f5d3a; margin: 10px 0 16px; }
+.rs-rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid #e8e1d0; font-size: 15px; }
+.rs-rows > div:last-child { border-bottom: 1px solid #e8e1d0; margin-bottom: 16px; }
+.rs-rows span { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #5b6659; align-self: center; }
+.rs-p { font-size: 16px; line-height: 1.55; margin: 0 0 12px; }
+.rs-q { font-size: 18px; font-weight: 700; margin: 14px 0 10px; }
+.rs-mute { color: #5b6659; font-size: 14px; }
+.rs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.rs-btn { padding: 16px 10px; border-radius: 12px; border: 2px solid #d9d2bd; background: #fff; color: #1d2a22; font: 600 16px/1.25 var(--body); cursor: pointer; min-height: 56px; }
+.rs-btn.rs-on { background: #2f5d3a; border-color: #2f5d3a; color: #fff; }
+.rs-btn.rs-on.rs-no { background: #7a3b2e; border-color: #7a3b2e; }
+.rs-ghost { margin-top: 6px; }
+.rs-box { background: #eef2ea; border: 1px solid #cdd8c8; border-radius: 12px; padding: 16px 16px 12px; margin: 4px 0 14px; }
+.rs-step { display: flex; align-items: center; gap: 14px; margin: 4px 0 16px; font-size: 16px; }
+.rs-step button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #2f5d3a; background: #fff; color: #2f5d3a; font: 700 24px/1 var(--body); cursor: pointer; }
+.rs-step button:disabled { opacity: .35; cursor: default; }
+.rs-step.rs-small { margin: 4px 0; font-size: 15px; gap: 10px; }
+.rs-step.rs-small span { flex: 1; }
+.rs-step.rs-small button { width: 38px; height: 38px; font-size: 20px; }
+.rs-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.rs-chip { padding: 11px 15px; border-radius: 999px; border: 1.5px solid #cdd8c8; background: #fff; color: #1d2a22; font: 500 15px/1 var(--body); cursor: pointer; min-height: 44px; }
+.rs-chip.rs-chip-on { background: #2f5d3a; border-color: #2f5d3a; color: #fff; }
+.rs-counts { border-top: 1px dashed #cdd8c8; padding-top: 10px; margin-top: 4px; }
+.rs-summary { background: #f6f1e8; border-radius: 10px; padding: 12px 14px; font-size: 15px; margin: 6px 0 12px; }
+.rs-send { width: 100%; padding: 17px; border-radius: 12px; border: 0; background: #2f5d3a; color: #fff; font: 700 18px/1 var(--body); cursor: pointer; min-height: 58px; }
+.rs-send:disabled { background: #b9c4b5; cursor: default; }
+.rs-err { background: #fdeceb; border: 1px solid #e3b3ad; color: #7a2b22; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; }
+.rs-foot { margin: 12px 0 0; }
+.rs-sign { margin: 16px 0 0; font-family: 'Noto Serif', Georgia, serif; color: #2f5d3a; }
+.rs-sum { font-size: 20px; font-weight: 700; margin: 0 0 12px; }
+.rs-page *:focus-visible { outline: 3px solid #8a6414; outline-offset: 2px; }
+
 .gets { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .gets > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; font-size: 14px; color: var(--ink-2); }
 .gets b { display: block; color: var(--ink); margin-bottom: 4px; }

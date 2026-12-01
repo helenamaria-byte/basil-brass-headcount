@@ -127,7 +127,7 @@ export interface Classification {
   plus_ones: number | null;
   dietary: DietaryItem[];
   confidence: number;
-  source: "llm" | "rules";
+  source: "llm" | "rules" | "form";
   auto_reply?: boolean;
   reason?: string;
 }

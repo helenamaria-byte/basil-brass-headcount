@@ -197,7 +197,21 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 .back { color: var(--ink-2); font-size: 15px; display: inline-flex; gap: 8px; margin-bottom: 18px; }
 .foot { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 20px 0 32px; }
 
+/* Summary tiles (Home) */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.tile { border-radius: 18px; padding: 18px 20px; border: 1px solid var(--tc); background: color-mix(in srgb, var(--tc) 9%, var(--card)); min-width: 0; }
+.tile .t-label { font-size: 13px; font-weight: 600; color: var(--tc); }
+.tile .t-num { font-family: var(--display); font-size: 42px; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tile .t-of { font-size: 18px; color: var(--muted); }
+.tile .t-foot { font-size: 13px; color: var(--ink-2); }
+.tile .t-foot a { color: var(--tc); }
+.t-blue { --tc: var(--blue); }
+.t-green { --tc: var(--green); }
+.t-coral { --tc: var(--coral); }
+.t-violet { --tc: #c3a8f0; }
+
 @media (max-width: 980px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
   .g3, .g-main, .g-wide { grid-template-columns: 1fr; }
   .g2 { grid-template-columns: 1fr; }
 }

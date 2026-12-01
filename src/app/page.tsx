@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AutoRefresh, Countdown } from "@/components/client";
 import { Empty, Ring, SetupNeeded } from "@/components/ui";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
-import { counts } from "@/lib/views";
+import { counts, nextAction } from "@/lib/views";
 import { fmtDateTimeIST, fmtTimeIST } from "@/lib/time";
 import type { Guest, Message, Run } from "@/lib/types";
 
@@ -51,6 +51,24 @@ export default async function Home() {
     return m && r.capacity !== null && Number(m[1]) > r.capacity;
   }).length;
 
+  // Summary row: live events only, every number from the database.
+  const sum = { invited: 0, seats: 0, capacity: 0, replied: 0, awaiting: 0, vipAwaiting: 0, clarifying: 0, over: 0 };
+  let nextReminder: string | null = null;
+  for (const r of live) {
+    const gs = liveGuests.get(r.id)!;
+    const c = counts(r, gs);
+    sum.invited += c.guests;
+    sum.seats += Math.min(c.seatsCommitted, r.capacity ?? 0);
+    sum.capacity += r.capacity ?? 0;
+    sum.replied += c.replied;
+    sum.awaiting += gs.filter((g) => g.state === "pending").length;
+    sum.vipAwaiting += gs.filter((g) => g.state === "pending" && g.vip).length;
+    sum.clarifying += c.clarifying;
+    if (r.status === "active") sum.over += Math.max(0, c.seatsCommitted - (r.capacity ?? 0));
+    const n = nextAction(r, gs);
+    if (n.at && n.title.startsWith("Reminder") && (!nextReminder || n.at < nextReminder)) nextReminder = n.at;
+  }
+
   // Recent replies with the desk's answer
   const pairs: { inbound: Message; answer: Message | null }[] = [];
   const inbound = recent.filter((m) => m.direction === "in").slice(0, 3);
@@ -74,6 +92,51 @@ export default async function Home() {
           <>Upload a guest list and the desk does the chasing.</>
         )}
       </h1>
+
+      <section className="tiles" aria-label="Live events at a glance">
+        <div className="tile t-blue">
+          <div className="t-label">Guests invited</div>
+          <div className="t-num">{sum.invited}</div>
+          <div className="t-foot">
+            {live.length === 0 ? (
+              <Link href="/new">No live events · + New event</Link>
+            ) : (
+              `across ${live.length} live event${live.length === 1 ? "" : "s"}`
+            )}
+          </div>
+        </div>
+        <div className="tile t-green">
+          <div className="t-label">Attending</div>
+          <div className="t-num">
+            {sum.seats}
+            <span className="t-of"> / {sum.capacity} seats</span>
+          </div>
+          <div className="t-foot">{sum.invited ? `${Math.round((sum.replied / sum.invited) * 100)}% have replied` : "no replies yet"}</div>
+        </div>
+        <div className="tile t-coral">
+          <div className="t-label">Awaiting reply</div>
+          <div className="t-num">{sum.awaiting}</div>
+          <div className="t-foot">
+            {sum.vipAwaiting ? `${sum.vipAwaiting} VIP · ` : ""}
+            {nextReminder ? (
+              <>
+                next reminder in <Countdown to={nextReminder} done="now" />
+              </>
+            ) : sum.awaiting ? (
+              "no more reminders before close"
+            ) : (
+              "everyone has answered"
+            )}
+          </div>
+        </div>
+        <div className="tile t-violet">
+          <div className="t-label">Needs a look</div>
+          <div className="t-num">{sum.clarifying + sum.over}</div>
+          <div className="t-foot">
+            {sum.clarifying} clarifying · {sum.over ? `${sum.over} seats over capacity (waitlist decided at close)` : "within capacity"}
+          </div>
+        </div>
+      </section>
 
       <div className="grid g-main">
         <div>

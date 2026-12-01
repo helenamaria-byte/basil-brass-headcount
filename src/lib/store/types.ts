@@ -59,6 +59,8 @@ export interface Store {
   /** Sample event: scripted replies that arrive over time. */
   insertDemoReplies(rows: Omit<DemoReply, "id" | "done_at">[]): Promise<void>;
   dueDemoReplies(nowIso: string, limit: number): Promise<DemoReply[]>;
+  /** All scripted replies of one run, in due order (delivered or not). */
+  listDemoReplies(runId: string): Promise<DemoReply[]>;
   /** Marks a scripted reply as delivered. Returns false if another tick already took it. */
   claimDemoReply(id: string, nowIso: string): Promise<boolean>;
 

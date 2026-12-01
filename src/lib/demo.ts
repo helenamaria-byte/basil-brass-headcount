@@ -28,13 +28,14 @@ const FALLBACK = ["neha.joshi@example.com", "kavya.iyer@example.com", "rohan.meh
 
 /** [guest, seconds after start, what they write]. Rohan never replies. */
 const SCRIPT: [string, number, string][] = [
-  ["G001", 8, "Yes! Bringing my husband, we're both vegetarian."],
-  ["G002", 12, "maybe, let me check"],
-  ["G002", 32, "Yes, just me!"],
+  ["G001", 6, "Yes! Bringing my husband, we're both vegetarian."],
+  ["G002", 9, "maybe, let me check"],
+  // Delivered only once the desk has answered Kavya's "maybe" (see processDemoReplies).
+  ["G002", 12, "Yes, just me!"],
 ];
 
-/** Gap and window are in minutes: a reminder every 20 s, RSVPs close after 50 s. */
-export const DEMO = { capacity: 3, gap: 1 / 3, window: 5 / 6, totalSeconds: 50 };
+/** Gap and window are in minutes: a reminder every 18 s, RSVPs close after 55 s. */
+export const DEMO = { capacity: 3, gap: 0.3, window: 55 / 60, totalSeconds: 55 };
 
 export function demoTargets(): { real: boolean; guests: string[]; host: string } {
   const list = (process.env.DEMO_GUEST_EMAILS ?? "").split(/[,\s;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);

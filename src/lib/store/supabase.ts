@@ -142,6 +142,11 @@ export class SupabaseStore implements Store {
     }
     return res.data as DemoReply[];
   }
+  async listDemoReplies(runId: string) {
+    const res = await this.db.from("demo_replies").select("*").eq("run_id", runId).order("due_at");
+    if (res.error) return [];
+    return res.data as DemoReply[];
+  }
   async claimDemoReply(id: string, nowIso: string) {
     const rows = check(await this.db.from("demo_replies").update({ done_at: nowIso }).eq("id", id).is("done_at", null).select("id"), "claimDemoReply") as { id: string }[];
     return rows.length === 1;

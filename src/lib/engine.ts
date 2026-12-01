@@ -7,7 +7,7 @@ import type { InboundMail, Inbox, Mailer } from "./mail/types";
 import { isReservedDomain, type ParsedEvent, type ParsedGuest, type ParseResult } from "./parse";
 import { formatReport, seat } from "./seating";
 import type { Store } from "./store/types";
-import type { Classification, Guest, MessageKind, Run } from "./types";
+import type { Classification, Guest, Message, MessageKind, Run } from "./types";
 import { addMinutes } from "./time";
 
 export interface Deps {
@@ -286,7 +286,12 @@ export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: 
         await deps.store.log({ run_id: null, guest_id: null, type: "tick_error", detail: `${name}: ${msg.slice(0, 300)}` }).catch(() => {});
       }
     };
-    await step("sample replies", () => processDemoReplies(deps, ctx));
+    let realReplies = 0;
+    await step("sample replies", async () => {
+      realReplies = await processDemoReplies(deps, ctx);
+    });
+    // A real reply email takes a moment to land; give it a couple of seconds so it's read in this same tick.
+    if (realReplies > 0) await (deps.sleep ?? realSleep)(2500);
     await step("inbound", () => processInbound(deps, ctx));
     const runs = await deps.store.liveRuns();
     for (const run of runs) {
@@ -390,11 +395,25 @@ async function sendReminders(deps: Deps, ctx: Ctx, run: Run) {
 // Sample event: scripted replies go through the exact same path as real email
 // ---------------------------------------------------------------------------
 
-async function processDemoReplies(deps: Deps, ctx: Ctx) {
+async function processDemoReplies(deps: Deps, ctx: Ctx): Promise<number> {
   const now = deps.now().toISOString();
   const due = await deps.store.dueDemoReplies(now, 20);
+  let realSent = 0;
+  const all = new Map<string, Awaited<ReturnType<Store["listDemoReplies"]>>>();
+  const msgs = new Map<string, Message[]>();
   for (const d of due) {
     if (!budgetLeft(ctx)) break;
+    // A guest only writes back once the desk has answered their previous reply, so a follow-up never
+    // arrives before the question it answers ("maybe" → the desk asks once → "yes, just me").
+    if (!all.has(d.run_id)) all.set(d.run_id, await deps.store.listDemoReplies(d.run_id));
+    if (!msgs.has(d.run_id)) msgs.set(d.run_id, await deps.store.getMessages(d.run_id));
+    const earlier = all.get(d.run_id)!.filter((x) => x.guest_id === d.guest_id && x.due_at < d.due_at);
+    if (earlier.length) {
+      const m = msgs.get(d.run_id)!;
+      const inbound = m.filter((x) => x.direction === "in" && x.guest_id === d.guest_id).length;
+      const answers = m.filter((x) => x.direction === "out" && x.guest_id === d.guest_id && ["ack", "clarify", "unclear_note"].includes(x.kind)).length;
+      if (earlier.some((x) => !x.done_at) || inbound < earlier.length || answers < earlier.length) continue;
+    }
     if (!(await deps.store.claimDemoReply(d.id, now))) continue;
     const run = await deps.store.getRun(d.run_id);
     if (!run) continue;
@@ -419,6 +438,7 @@ async function processDemoReplies(deps: Deps, ctx: Ctx) {
           fromName: guest.name,
         });
         await deps.store.log({ run_id: run.id, guest_id: guest.guest_id, type: "sample_reply_sent", detail: `${guest.name || guest.guest_id} "writes back": a real email to the desk mailbox, now arriving over IMAP.` });
+        realSent++;
         continue;
       } catch (e) {
         await deps.store.log({ run_id: run.id, guest_id: guest.guest_id, type: "sample_reply_fallback", detail: `Real reply email failed (${e instanceof Error ? e.message.slice(0, 80) : "error"}); delivering it directly instead.` });
@@ -439,6 +459,7 @@ async function processDemoReplies(deps: Deps, ctx: Ctx) {
       bounceRecipients: [],
     });
   }
+  return realSent;
 }
 
 // ---------------------------------------------------------------------------

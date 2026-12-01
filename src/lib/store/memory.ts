@@ -112,6 +112,9 @@ export class MemoryStore implements Store {
   async dueDemoReplies(nowIso: string, limit: number) {
     return this.demo.filter((d) => !d.done_at && d.due_at <= nowIso).sort((a, b) => a.due_at.localeCompare(b.due_at)).slice(0, limit).map((d) => ({ ...d }));
   }
+  async listDemoReplies(runId: string) {
+    return this.demo.filter((d) => d.run_id === runId).sort((a, b) => a.due_at.localeCompare(b.due_at)).map((d) => ({ ...d }));
+  }
   async claimDemoReply(id: string, nowIso: string) {
     const d = this.demo.find((x) => x.id === id);
     if (!d || d.done_at) return false;

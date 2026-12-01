@@ -290,9 +290,18 @@ export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: 
     await step("sample replies", async () => {
       realReplies = await processDemoReplies(deps, ctx);
     });
-    // A real reply email takes a moment to land; give it a couple of seconds so it's read in this same tick.
-    if (realReplies > 0) await (deps.sleep ?? realSleep)(2500);
-    await step("inbound", () => processInbound(deps, ctx));
+    // A real reply email takes a moment to land. Keep checking the inbox (every 1.5 s, up to ~9 s) until the
+    // replies just sent have arrived, so each round trip finishes inside this one tick.
+    if (realReplies > 0) {
+      const before = ctx.out.inbound;
+      for (let i = 0; i < 6; i++) {
+        await (deps.sleep ?? realSleep)(1500);
+        await step("inbound", () => processInbound(deps, ctx));
+        if (ctx.out.inbound - before >= realReplies) break;
+      }
+    } else {
+      await step("inbound", () => processInbound(deps, ctx));
+    }
     const runs = await deps.store.liveRuns();
     for (const run of runs) {
       if (!budgetLeft(ctx)) break;

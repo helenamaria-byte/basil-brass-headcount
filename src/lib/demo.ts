@@ -34,8 +34,8 @@ const SCRIPT: [string, number, string][] = [
   ["G002", 12, "Yes, just me!"],
 ];
 
-/** Gap and window are in minutes: a reminder every 18 s, RSVPs close after 55 s. */
-export const DEMO = { capacity: 3, gap: 0.3, window: 55 / 60, totalSeconds: 55 };
+/** Gap and window are in minutes: a reminder every 15 s, RSVPs close after 45 s. */
+export const DEMO = { capacity: 3, gap: 0.25, window: 0.75, totalSeconds: 45 };
 
 export function demoTargets(): { real: boolean; guests: string[]; host: string } {
   const list = (process.env.DEMO_GUEST_EMAILS ?? "").split(/[,\s;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);

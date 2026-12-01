@@ -142,7 +142,7 @@ export function nextAction(run: Run, guests: Guest[], now = new Date()): { title
   const dues = reminderDueTimes(run);
   for (let k = 1; k <= dues.length; k++) {
     if (dues[k - 1] > now) {
-      const n = guests.filter((g) => g.state === "pending" && !g.first_reply_at && !g.do_not_contact && !g.no_more_email && !g.undeliverable && !g.bounced).length;
+      const n = guests.filter((g) => g.state === "pending" && !g.first_reply_at && !g.do_not_contact && !g.no_more_email && !g.bounced).length;
       return { title: `Reminder ${k} to ${n} guest${n === 1 ? "" : "s"}`, at: dues[k - 1].toISOString() };
     }
   }

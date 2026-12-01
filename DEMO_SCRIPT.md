@@ -69,7 +69,7 @@ The owner wanted the number sent straight to the caterer. The desk never does th
 
 ## Short on time? Use the sample event instead of steps 2–4
 
-*On Home, click "Try a sample event".* It runs a built-in dinner: eight guests on test addresses, seven seats, a three-minute window. Their replies are scripted, but everything else is the real desk. You'll watch Neha say yes with her husband, Kavya say "maybe" then "yes", Vikram ask to stop, a Hinglish reply, an out-of-office, and Rohan (a VIP) stay silent. At close, Kavya doesn't fit and is waitlisted, Rohan is escalated, and the Report tab shows the final email. Nothing is actually emailed. Say so on camera, and show one real email from step 2 if you can.
+*On Home, click "▶ Start the demo", then don't touch anything.* It plays by itself for two and a half minutes: eight guests on test addresses, seven seats. Their replies are scripted, but everything else is the real desk, and the page narrates each step as it happens and scrolls on its own. You'll see Neha say yes with her husband, Kavya say "maybe" then "yes", Vikram ask to stop, a Hinglish reply, an out-of-office, and Rohan (a VIP) stay silent; two reminders; then at close Kavya doesn't fit and is waitlisted, Rohan is escalated, and the final headcount appears. Talk over it, step by step. Nothing is actually emailed: say so on camera, and show one real email from step 2 if you can.
 
 ## 7. Under the hood (10 s, optional)
 

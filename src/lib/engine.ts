@@ -274,6 +274,7 @@ export async function notifyHostOfRejection(deps: Deps, run: Run): Promise<SendR
 export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: number } = {}): Promise<TickSummary> {
   const out: TickSummary = { inbound: 0, sent: 0, closed: [], errors: [], ms: 0 };
   const t0 = Date.now();
+  E.setDeskAddress(deps.deskAddress); // the reply buttons in invitations and reminders write to the desk mailbox
   const token = await deps.store.tryLock(config.TICK_LOCK_SECONDS, opts.lazy ? opts.minIntervalSec ?? config.LAZY_TICK_MIN_INTERVAL_SECONDS : 0);
   if (!token) {
     out.skipped = opts.lazy ? "recent tick or tick in progress" : "tick in progress";

@@ -27,6 +27,89 @@ function mk(subject: string, text: string, pre = false): EmailContent {
   return { subject, text, html: toHtml(text, pre) };
 }
 
+/* ---------- Branded card layout with tap-to-reply buttons ---------- */
+
+let DESK = "";
+/** The desk mailbox the reply buttons write to. Set once per tick; without it the buttons are left out. */
+export function setDeskAddress(a: string) {
+  DESK = (a || "").trim().toLowerCase();
+}
+
+const C = { green: "#2f5d3a", brass: "#8a6414", ink: "#1d2a22", muted: "#5b6659", cream: "#f6f1e8", line: "#e8e1d0", sage: "#eef2ea", chip: "#cdd8c8" };
+const SANS = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
+const SERIF = "'Noto Serif',Georgia,'Times New Roman',serif";
+
+function replyLink(subject: string, body: string): string {
+  return `mailto:${DESK}?subject=${encodeURIComponent(`Re: ${subject}`)}&body=${encodeURIComponent(body)}`;
+}
+function button(href: string, label: string, primary: boolean): string {
+  const look = primary ? `background:${C.green};color:#ffffff;border:1px solid ${C.green}` : `background:#ffffff;color:${C.ink};border:1px solid ${C.line}`;
+  return `<a href="${href}" style="display:inline-block;width:47%;box-sizing:border-box;text-align:center;padding:14px 8px;border-radius:10px;font-weight:600;font-size:15px;line-height:1.25;text-decoration:none;margin:0 2% 8px 0;${look}">${label}</a>`;
+}
+function chip(href: string, label: string): string {
+  return `<a href="${href}" style="display:inline-block;padding:7px 13px;margin:0 6px 8px 0;border:1px solid ${C.chip};border-radius:999px;background:#ffffff;color:${C.ink};font-size:14px;text-decoration:none">${label}</a>`;
+}
+
+const DIET = ["Vegetarian", "Vegan", "Jain", "Gluten-free", "Nut allergy", "Dairy-free", "Halal", "Other"];
+
+interface CardOpts {
+  label: string; // "Invitation", "Reminder 2 of 2"
+  title: string;
+  run: Run;
+  guest: Pick<Guest, "name">;
+  paragraphs: string[];
+  question?: string;
+  /** Show the tap-to-reply buttons (yes / no, companions, dietary). */
+  actions?: boolean;
+  subject: string;
+}
+
+function card(o: CardOpts): string {
+  const name = (o.guest.name || "").trim();
+  const rows: [string, string][] = [
+    ["Replies close", `${fmtDateTimeIST(o.run.closes_at)}`],
+    ["Reference", o.run.event_id],
+  ];
+  const table = rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:12px 0;border-top:1px solid ${C.line};font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${C.muted};width:38%;vertical-align:top">${esc(k)}</td><td style="padding:12px 0;border-top:1px solid ${C.line};font-size:15px;font-weight:600;color:${C.ink}">${esc(v)}</td></tr>`,
+    )
+    .join("");
+  const paras = o.paragraphs.map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:${C.ink}">${esc(p)}</p>`).join("");
+  const can = o.actions && DESK;
+  const yes = "Yes, I'll be there. Just me, no dietary requirements.";
+  const buttons = can
+    ? `<p style="margin:18px 0 10px;font-size:17px;font-weight:700;color:${C.ink}">${esc(o.question ?? "Will you be joining us?")}</p>
+       <div>${button(replyLink(o.subject, yes), "Yes, I'll be there", true)}${button(replyLink(o.subject, "Sorry, I can't make it."), "Sorry, I can't make it", false)}</div>
+       <div style="background:${C.sage};border:1px solid ${C.chip};border-radius:12px;padding:16px 16px 8px;margin:10px 0 16px">
+         <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:${C.green};margin-bottom:10px">Also tell us (tap one; it opens a reply you can edit)</div>
+         <p style="margin:0 0 8px;font-size:15px;color:${C.ink}"><b>Is anyone coming with you?</b> How many are you bringing?</p>
+         <div style="margin-bottom:6px">${[
+           ["Just me", "Yes, I'll be there. Just me."],
+           ["+1", "Yes, I'll be there. I'm bringing 1 guest."],
+           ["+2", "Yes, I'll be there. I'm bringing 2 guests."],
+           ["+3", "Yes, I'll be there. I'm bringing 3 guests."],
+         ]
+           .map(([l, b]) => chip(replyLink(o.subject, b), l))
+           .join("")}</div>
+         <p style="margin:6px 0 8px;font-size:15px;color:${C.ink}"><b>Any dietary requirements</b> for anyone in your party?</p>
+         <div>${DIET.map((d) => chip(replyLink(o.subject, `Yes, I'll be there. Dietary requirement: ${d}.`), d)).join("")}</div>
+       </div>`
+    : "";
+  return `<div style="background:${C.cream};padding:20px 12px;font-family:${SANS}">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid ${C.line};border-left:5px solid ${C.green};border-radius:12px;padding:26px 24px">
+    <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:${C.brass}">Basil &amp; Brass Events · ${esc(o.label)}</div>
+    <h1 style="font-family:${SERIF};font-weight:400;font-size:34px;line-height:1.15;color:${C.green};margin:10px 0 18px">${esc(o.title)}</h1>
+    <table role="presentation" width="100%" style="border-collapse:collapse;margin-bottom:18px">${table}<tr><td colspan="2" style="border-top:1px solid ${C.line};height:1px;line-height:1px;font-size:1px">&nbsp;</td></tr></table>
+    <p style="margin:0 0 14px;font-size:16px;color:${C.ink}">${name ? `Dear ${esc(name)},` : "Hello,"}</p>
+    ${paras}${buttons}
+    <p style="margin:12px 0 0;padding-top:14px;border-top:1px solid ${C.line};font-size:14px;color:${C.muted}">A single line in reply is more than enough. You can also just reply in your own words.</p>
+    <p style="margin:18px 0 0;font-family:${SERIF};font-size:16px;color:${C.green}">With warm regards,<br><b>Basil &amp; Brass Events</b></p>
+  </div>
+</div>`;
+}
+
 export const DEMO_EVENT_ID = "SAMPLE";
 const DEMO_NOTE = "DEMO: this email comes from the built-in demo of the Basil & Brass RSVP Desk. No real event is being planned. You can ignore it; there is nothing to reply to.";
 
@@ -54,8 +137,13 @@ export function dietText(d: DietaryItem[]): string {
   return d.map((x) => `${x.count} ${x.category}`).join(", ");
 }
 
+/** Same plain-text email as before; the HTML part becomes the branded card. */
+function withCard(c: EmailContent, o: CardOpts): EmailContent {
+  return { ...c, html: card(o) };
+}
+
 export function invite(run: Run, g: Guest): EmailContent {
-  return mk(
+  const base = mk(
     inviteSubject(run),
     `${hi(g)}
 
@@ -72,10 +160,19 @@ RSVPs close at ${fmtDateTimeIST(run.closes_at)}.
 
 ${SIGN}`,
   );
+  return withCard(base, {
+    label: "Invitation",
+    title: run.event_name || run.event_id,
+    run,
+    guest: g,
+    paragraphs: [`You're invited to ${run.event_name || run.event_id}, hosted by Basil & Brass. We'd love to have you.`],
+    actions: true,
+    subject: base.subject,
+  });
 }
 
 export function reminder(run: Run, g: Guest, k: number): EmailContent {
-  return mk(
+  const base = mk(
     inviteSubject(run),
     `${hi(g)}
 
@@ -90,6 +187,18 @@ Just reply in your own words. RSVPs close at ${fmtDateTimeIST(run.closes_at)}.
 
 ${SIGN}`,
   );
+  return withCard(base, {
+    label: `Reminder ${k} of 2`,
+    title: run.event_name || run.event_id,
+    run,
+    guest: g,
+    paragraphs:
+      k === 2
+        ? ["We have written to you twice already and we don't have your answer, so this is the last time we will ask."]
+        : [`We haven't heard back from you about ${run.event_name || run.event_id} yet.`],
+    actions: true,
+    subject: base.subject,
+  });
 }
 
 export function ack(run: Run, g: Guest): EmailContent {
@@ -106,7 +215,7 @@ ${SIGN}`,
 }
 
 export function clarify(run: Run, g: Guest): EmailContent {
-  return mk(
+  const base = mk(
     inviteSubject(run),
     `${hi(g)}
 
@@ -118,6 +227,16 @@ RSVPs close at ${fmtDateTimeIST(run.closes_at)}.
 
 ${SIGN}`,
   );
+  return withCard(base, {
+    label: "One quick question",
+    title: run.event_name || run.event_id,
+    run,
+    guest: g,
+    paragraphs: ["Thanks for getting back to us. We want to save you a seat if you're coming, so we just need a clear yes or no."],
+    question: "Can you make it?",
+    actions: true,
+    subject: base.subject,
+  });
 }
 
 export function unclearNote(run: Run, g: Guest): EmailContent {

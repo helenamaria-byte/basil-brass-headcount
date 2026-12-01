@@ -481,8 +481,10 @@ async function processInbound(deps: Deps, ctx: Ctx) {
   if (!deps.inbox) return;
   const recent = await deps.store.listRuns(100);
   const now = deps.now().getTime();
+  // Live events, plus a short tail after close/replacement so a late reply is still noticed and logged.
+  // (A long tail would make every tick scan the whole day's mail.)
   const relevant = recent.filter(
-    (r) => r.started_at && (r.status === "active" || r.status === "closing" || ((r.status === "closed" || r.status === "superseded") && r.closed_at && now - new Date(r.closed_at).getTime() < 24 * 3600 * 1000)),
+    (r) => r.started_at && (r.status === "active" || r.status === "closing" || ((r.status === "closed" || r.status === "superseded") && r.closed_at && now - new Date(r.closed_at).getTime() < 15 * 60 * 1000)),
   );
   if (relevant.length === 0) return;
   const since = new Date(Math.min(...relevant.map((r) => new Date(r.started_at!).getTime())));

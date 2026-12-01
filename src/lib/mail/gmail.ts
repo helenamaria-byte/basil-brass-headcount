@@ -77,7 +77,8 @@ export class GmailInbox implements Inbox {
       const sinceDay = new Date(since.getTime() - 24 * 3600 * 1000);
       const uids = (await client.search({ since: sinceDay }, { uid: true })) || [];
       if (uids.length === 0) return out;
-      const recent = uids.slice(-1000);
+      // Replies are always among the newest messages; reading only their headers keeps each tick fast.
+      const recent = uids.slice(-400);
       const heads: { uid: number; id: string; date: Date }[] = [];
       for await (const msg of client.fetch(recent, { uid: true, envelope: true, internalDate: true }, { uid: true })) {
         const date = msg.internalDate ? new Date(msg.internalDate) : new Date(0);

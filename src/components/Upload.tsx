@@ -177,11 +177,6 @@ export function Upload() {
               <b>This replaces a live event.</b> {state.summary.replaces.name} ({state.summary.eventId}) is still collecting RSVPs. Confirming stops it and starts this one.
             </div>
           ) : null}
-          {state.summary.testAddresses > 0 ? (
-            <div className="notice" style={{ marginBottom: 12 }}>
-              {state.summary.testAddresses} guest address(es) use a test domain such as example.com that can't receive mail, so the desk will record but not send those.
-            </div>
-          ) : null}
           {state.warnings.length ? (
             <ul className="small sub" style={{ paddingLeft: 18 }}>
               {state.warnings.map((w, i) => (

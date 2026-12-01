@@ -1,6 +1,6 @@
 # Basil & Brass · Headcount Desk
 
-**Live:** https://basil-brass-headcount.vercel.app · **Repo:** https://github.com/helenamaria-byte/basil-brass-headcount
+**Live:** https://basil-brass-headcount-sigma.vercel.app · **Repo:** https://github.com/helenamaria-byte/basil-brass-headcount
 
 The event host uploads one Excel file per event. The desk emails every guest, chases non-replies, reads free-text replies, answers every reply, seats guests within venue capacity (VIPs first, then by reply time) and emails the host a final headcount and dietary summary when the RSVP window closes. Nobody on the team chases anyone, and the desk **never contacts the caterer**: the host stays the human checkpoint.
 
@@ -42,8 +42,8 @@ All routes return JSON on error (never an HTML crash page). No login anywhere.
 ```
 
 ```bash
-curl -F "file=@BasilBrass_Input_Template.xlsx" https://basil-brass-headcount.vercel.app/api/events
-curl https://basil-brass-headcount.vercel.app/api/events/<runId>/report
+curl -F "file=@BasilBrass_Input_Template.xlsx" https://basil-brass-headcount-sigma.vercel.app/api/events
+curl https://basil-brass-headcount-sigma.vercel.app/api/events/<runId>/report
 ```
 
 ---

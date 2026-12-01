@@ -19,6 +19,8 @@ export interface Deps {
   /** The desk's own mailbox address (lowercase). */
   deskAddress: string;
   sleep?: (ms: number) => Promise<void>;
+  /** The demo loop ticks many times a second on one connection; it closes the inbox itself at the end. */
+  keepInbox?: boolean;
 }
 
 interface Ctx {
@@ -295,7 +297,7 @@ export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: 
     if (realReplies > 0) {
       const before = ctx.out.inbound;
       for (let i = 0; i < 6; i++) {
-        await (deps.sleep ?? realSleep)(1500);
+        await (deps.sleep ?? realSleep)(1000);
         await step("inbound", () => processInbound(deps, ctx));
         if (ctx.out.inbound - before >= realReplies) break;
       }
@@ -316,7 +318,7 @@ export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: 
     }
   } finally {
     await deps.store.releaseLock(token).catch(() => {});
-    if (deps.inbox) await deps.inbox.close().catch(() => {});
+    if (deps.inbox && !deps.keepInbox) await deps.inbox.close().catch(() => {});
     out.ms = Date.now() - t0;
   }
   return out;

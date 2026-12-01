@@ -77,6 +77,30 @@ export function kickTick(opts: { lazy?: boolean; retryIfBusy?: boolean; minInter
   }
 }
 
+/**
+ * The demo drives itself: one continuous background run that ticks about once a second on open Gmail
+ * connections, instead of waiting for page polls or the minute scheduler. Stops when the event closes
+ * (or after ~56 s, leaving the normal scheduler to finish anything left).
+ */
+export async function runDemoLoop(runId: string): Promise<void> {
+  const deps = makeDeps();
+  deps.keepInbox = true;
+  const t0 = Date.now();
+  try {
+    while (Date.now() - t0 < 56_000) {
+      const r = await tick(deps, { lazy: false });
+      const run = await deps.store.getRun(runId);
+      if (!run || run.status === "closed" || run.status === "superseded") break;
+      await new Promise((res) => setTimeout(res, r.skipped ? 600 : 400));
+    }
+  } catch (e) {
+    console.error("demo loop failed", e);
+  } finally {
+    await deps.inbox?.close().catch(() => {});
+    await deps.mailer.close?.().catch(() => {});
+  }
+}
+
 export function commitSha(): string {
   return (process.env.BUILD_COMMIT_SHA || process.env.COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 40);
 }

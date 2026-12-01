@@ -19,8 +19,6 @@ export interface Deps {
   /** The desk's own mailbox address (lowercase). */
   deskAddress: string;
   sleep?: (ms: number) => Promise<void>;
-  /** The demo loop ticks many times a second on one connection; it closes the inbox itself at the end. */
-  keepInbox?: boolean;
 }
 
 interface Ctx {
@@ -75,8 +73,7 @@ async function sendOnce(deps: Deps, ctx: Ctx | null, a: SendArgs): Promise<SendR
   const store = deps.store;
   const run = a.run;
   const to = a.to.toLowerCase();
-  // The built-in demo's emails say so at the top and can never be taken for a real invitation.
-  const content = run.event_id === E.DEMO_EVENT_ID ? E.demoMarked(a.content) : a.content;
+  const content = a.content;
   // Guard: the desk only ever writes to a guest in this file (their own address) or this event's host. Never anyone else.
   if (a.guest) {
     if (a.guest.run_id !== run.id || to !== a.guest.email) throw new Error(`refusing to send ${a.kind}: address is not this guest's`);
@@ -291,22 +288,7 @@ export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: 
         await deps.store.log({ run_id: null, guest_id: null, type: "tick_error", detail: `${name}: ${msg.slice(0, 300)}` }).catch(() => {});
       }
     };
-    let realReplies = 0;
-    await step("sample replies", async () => {
-      realReplies = await processDemoReplies(deps, ctx);
-    });
-    // A real reply email takes a moment to land. Keep checking the inbox (every 1.5 s, up to ~9 s) until the
-    // replies just sent have arrived, so each round trip finishes inside this one tick.
-    if (realReplies > 0) {
-      const before = ctx.out.inbound;
-      for (let i = 0; i < 6; i++) {
-        await (deps.sleep ?? realSleep)(1000);
-        await step("inbound", () => processInbound(deps, ctx));
-        if (ctx.out.inbound - before >= realReplies) break;
-      }
-    } else {
-      await step("inbound", () => processInbound(deps, ctx));
-    }
+    await step("inbound", () => processInbound(deps, ctx));
     const runs = await deps.store.liveRuns();
     for (const run of runs) {
       if (!budgetLeft(ctx)) break;
@@ -321,7 +303,7 @@ export async function tick(deps: Deps, opts: { lazy?: boolean; minIntervalSec?: 
     }
   } finally {
     await deps.store.releaseLock(token).catch(() => {});
-    if (deps.inbox && !deps.keepInbox) await deps.inbox.close().catch(() => {});
+    if (deps.inbox) await deps.inbox.close().catch(() => {});
     out.ms = Date.now() - t0;
   }
   return out;
@@ -406,77 +388,6 @@ async function sendReminders(deps: Deps, ctx: Ctx, run: Run) {
 }
 
 // ---------------------------------------------------------------------------
-// Sample event: scripted replies go through the exact same path as real email
-// ---------------------------------------------------------------------------
-
-async function processDemoReplies(deps: Deps, ctx: Ctx): Promise<number> {
-  const now = deps.now().toISOString();
-  const due = await deps.store.dueDemoReplies(now, 20);
-  let realSent = 0;
-  const all = new Map<string, Awaited<ReturnType<Store["listDemoReplies"]>>>();
-  const msgs = new Map<string, Message[]>();
-  for (const d of due) {
-    if (!budgetLeft(ctx)) break;
-    // A guest only writes back once the desk has answered their previous reply, so a follow-up never
-    // arrives before the question it answers ("maybe" → the desk asks once → "yes, just me").
-    if (!all.has(d.run_id)) all.set(d.run_id, await deps.store.listDemoReplies(d.run_id));
-    if (!msgs.has(d.run_id)) msgs.set(d.run_id, await deps.store.getMessages(d.run_id));
-    const earlier = all.get(d.run_id)!.filter((x) => x.guest_id === d.guest_id && x.due_at < d.due_at);
-    if (earlier.length) {
-      const m = msgs.get(d.run_id)!;
-      const inbound = m.filter((x) => x.direction === "in" && x.guest_id === d.guest_id).length;
-      const answers = m.filter((x) => x.direction === "out" && x.guest_id === d.guest_id && ["ack", "clarify", "unclear_note"].includes(x.kind)).length;
-      if (earlier.some((x) => !x.done_at) || inbound < earlier.length || answers < earlier.length) continue;
-    }
-    if (!(await deps.store.claimDemoReply(d.id, now))) continue;
-    const run = await deps.store.getRun(d.run_id);
-    if (!run) continue;
-    const guest = (await deps.store.getGuests(run.id)).find((g) => g.guest_id === d.guest_id);
-    if (!guest) continue;
-    const invite = (await deps.store.getMessages(run.id)).find((m) => m.kind === "invite" && m.guest_id === d.guest_id);
-    const ref = invite?.smtp_message_id ?? null;
-    // Real inbox: send the stand-in guest's reply as a genuine email into the desk mailbox, threaded to the
-    // invitation. The normal IMAP path then picks it up, reads it and answers, exactly like a real reply.
-    if (!guest.undeliverable && !guest.bounced && deps.deskAddress && invite?.status === "sent") {
-      try {
-        const esc = d.body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        await deps.mailer.send({
-          to: deps.deskAddress,
-          subject: `Re: ${E.inviteSubject(run)}`,
-          text: d.body,
-          html: `<div>${esc}</div>`,
-          messageId: `<sample-reply-${d.id}@basil-brass.desk>`,
-          inReplyTo: ref,
-          references: ref ? [ref] : [],
-          asGuest: true,
-          fromName: guest.name,
-        });
-        await deps.store.log({ run_id: run.id, guest_id: guest.guest_id, type: "sample_reply_sent", detail: `${guest.name || guest.guest_id} "writes back": a real email to the desk mailbox, now arriving over IMAP.` });
-        realSent++;
-        continue;
-      } catch (e) {
-        await deps.store.log({ run_id: run.id, guest_id: guest.guest_id, type: "sample_reply_fallback", detail: `Real reply email failed (${e instanceof Error ? e.message.slice(0, 80) : "error"}); delivering it directly instead.` });
-      }
-    }
-    ctx.out.inbound++;
-    await handleInbound(deps, ctx, {
-      messageId: `<sample-${d.id}@sample.basil-brass.desk>`,
-      from: guest.email,
-      fromName: guest.name,
-      subject: `Re: ${E.inviteSubject(run)}`,
-      text: d.body,
-      date: deps.now(),
-      inReplyTo: ref,
-      references: ref ? [ref] : [],
-      isOwn: false,
-      isBounce: false,
-      bounceRecipients: [],
-    });
-  }
-  return realSent;
-}
-
-// ---------------------------------------------------------------------------
 // Inbound
 // ---------------------------------------------------------------------------
 
@@ -547,7 +458,7 @@ export async function handleInbound(deps: Deps, ctx: Ctx | null, mail: InboundMa
   const threadMsgs = threadIds.length ? await store.findMessagesBySmtpIds(threadIds) : [];
   let candidates = await store.findGuestsByEmail(mail.from);
   if (candidates.length === 0 && mail.from === deps.deskAddress && threadMsgs.length) {
-    // Replies typed from the desk's own mailbox to a plus-address guest (smoke test / demo): route by thread.
+    // Replies typed from the desk's own mailbox to a plus-address guest (smoke test): route by thread.
     const found: Guest[] = [];
     for (const m of threadMsgs) {
       if (!m.guest_id) continue;

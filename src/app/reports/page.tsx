@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Empty, SetupNeeded } from "@/components/ui";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
 import { fmtDateTimeIST } from "@/lib/time";
-import { isDemo } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Reports · Basil & Brass" };
@@ -23,7 +22,7 @@ export default async function Reports() {
   if (!setupStatus().db) return <SetupNeeded />;
   const store = getStore();
   kickTick();
-  const runs = (await store.listRuns(200)).filter((r) => r.status === "closed" && r.report_text && !isDemo(r));
+  const runs = (await store.listRuns(200)).filter((r) => r.status === "closed" && r.report_text);
   const parsed = runs.map((r) => ({ r, p: parse(r.report_text!) }));
   const totals = parsed.reduce(
     (a, { r, p }) => ({ seats: a.seats + p.total, cap: a.cap + (r.capacity ?? 0), guests: a.guests + p.guests, replied: a.replied + p.attending + p.declined + p.waitlisted, waitlisted: a.waitlisted + p.waitlisted }),

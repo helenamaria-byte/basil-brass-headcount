@@ -1,14 +1,5 @@
 import type { Guest, LogEntry, Message, Run } from "../types";
 
-export interface DemoReply {
-  id: string;
-  run_id: string;
-  guest_id: string;
-  body: string;
-  due_at: string;
-  done_at: string | null;
-}
-
 export type NewRun = Omit<Run, "id" | "created_at">;
 export type NewGuest = Omit<Guest, "id">;
 export type NewMessage = Omit<Message, "id" | "created_at">;
@@ -25,7 +16,7 @@ export interface Store {
   /** Runs with status active or closing. */
   liveRuns(): Promise<Run[]>;
 
-  /** Deletes a run with its guests, messages and log (cascade). Used to prune old demo runs. */
+  /** Deletes a run with its guests, messages and log (cascade).  */
   deleteRun(id: string): Promise<void>;
 
   insertGuests(guests: NewGuest[]): Promise<Guest[]>;
@@ -60,14 +51,6 @@ export interface Store {
    * Takes the global tick lock if free. With minIntervalSec, also refuses if a tick started that recently
    * (used for lazy ticks from page views). Returns a token, or null if not acquired.
    */
-  /** Sample event: scripted replies that arrive over time. */
-  insertDemoReplies(rows: Omit<DemoReply, "id" | "done_at">[]): Promise<void>;
-  dueDemoReplies(nowIso: string, limit: number): Promise<DemoReply[]>;
-  /** All scripted replies of one run, in due order (delivered or not). */
-  listDemoReplies(runId: string): Promise<DemoReply[]>;
-  /** Marks a scripted reply as delivered. Returns false if another tick already took it. */
-  claimDemoReply(id: string, nowIso: string): Promise<boolean>;
-
   tryLock(leaseSec: number, minIntervalSec?: number): Promise<string | null>;
   releaseLock(token: string): Promise<void>;
   lastTickAt(): Promise<string | null>;

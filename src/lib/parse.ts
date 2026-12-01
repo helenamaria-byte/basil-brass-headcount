@@ -292,8 +292,6 @@ export function parseWorkbook(buf: Uint8Array): ParseResult {
           errors.push({ sheet: "Event", row: rowNo, field: "event_id", message: "event_id is empty.", fix: "Give the event an ID such as EV-01. It starts every email subject." });
         else if (eventId.length > 40)
           errors.push({ sheet: "Event", row: rowNo, field: "event_id", message: "event_id is longer than 40 characters.", fix: "Use a short ID such as EV-01." });
-        else if (eventId.toUpperCase() === "SAMPLE")
-          errors.push({ sheet: "Event", row: rowNo, field: "event_id", message: "event_id 'SAMPLE' is reserved for the built-in demo.", fix: "Use your own event ID, such as EV-01." });
         else if (/[\[\]\r\n]/.test(eventId))
           errors.push({ sheet: "Event", row: rowNo, field: "event_id", message: "event_id must not contain brackets or line breaks.", fix: "Use letters, numbers and dashes, such as EV-01." });
         if (eventId) eventIdForReport = eventId.slice(0, 40).replace(/[\[\]\r\n]/g, "");

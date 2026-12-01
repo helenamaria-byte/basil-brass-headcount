@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AutoRefresh, CopyButton, Countdown, DemoBar } from "@/components/client";
-import { DemoStory, DemoTracker } from "@/components/DemoStory";
+import { AutoRefresh, CopyButton, Countdown } from "@/components/client";
 import { Ring, RunStatusPill, SetupNeeded, StatusPill, Vip } from "@/components/ui";
 import { reminderDueTimes } from "@/lib/engine";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
 import { fmtDateTimeIST, fmtTimeIST } from "@/lib/time";
 import type { Classification, LogEntry, Message } from "@/lib/types";
 import { loadRunView, type GuestRow, type RunView } from "@/lib/views";
-import { isDemo } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -27,57 +25,24 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   if (!v) notFound();
   const { run } = v;
   const live = run.status === "active" || run.status === "closing";
-  // While a demo plays, nudge the scheduler every few seconds so replies and the close land on time.
-  kickTick(isDemo(run) && live ? { lazy: true, minIntervalSec: 3 } : undefined);
-  const real = v.guests.some((g) => !g.undeliverable);
+  kickTick();
   const tab: Tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as Tab) : "overview";
 
   return (
     <>
-      {live ? <AutoRefresh seconds={isDemo(run) ? 3 : 10} /> : null}
+      {live ? <AutoRefresh seconds={10} /> : null}
       <Link href="/events" className="back">
         ← Events
       </Link>
       <Header v={v} />
-      {isDemo(run) ? (
-        <>
-          <DemoBar startedAt={run.started_at!} closesAt={run.closes_at!} done={run.status === "closed"} now={v.next.title} />
-          <div className="demo-banner">
-            {real ? (
-              <>
-                <b>Demo, with real email to sandbox inboxes only.</b> These guests are made up. The desk really emails three sandbox test inboxes set up by the owner (and nobody else), and every
-                email is marked DEMO. Each guest's reply is a real email back into the desk's mailbox (sent from that mailbox
-                as a stand-in, since it can't send as their accounts) and is read over IMAP like any reply. Gemini reads it, the desk answers, chases, seats and reports. Timings are a time-lapse
-                (reminder every 12 s, close after 40 s); a real event uses the file's own, e.g. 15 min and 45 min.
-              </>
-            ) : (
-              <>
-                <b>Sample event.</b> The guests use test addresses and their replies are simulated, so nothing is actually emailed; every email is recorded so you can read it. Everything else is the real
-                desk. Timings are a time-lapse.
-              </>
-            )}
-          </div>
-        </>
-      ) : null}
-
       {run.status === "rejected" ? (
         <Blocked v={v} />
       ) : (
         <>
           {/* Layer 1: the answer in one glance */}
-          {isDemo(run) ? <DemoTracker v={v} /> : <Summary v={v} />}
-          {isDemo(run) ? null : <div className="spacer" />}
+          <Summary v={v} />
+          <div className="spacer" />
           <Stepper v={v} />
-          {isDemo(run) ? (
-            <>
-              <div className="spacer" />
-              <DemoStory v={v} />
-              <h2 className="section-title" style={{ marginTop: 36 }}>
-                Explore the data
-              </h2>
-            </>
-          ) : null}
-
           {/* Layer 2: depth, one tab at a time */}
           <nav className="tabs" aria-label="Event sections">
             {(
@@ -159,6 +124,8 @@ function Summary({ v }: { v: RunView }) {
     const total = Number(/Total headcount: (\d+)/.exec(report)?.[1] ?? c.seatsCommitted);
     const diet = (report.split("Dietary requirements:\n")[1] ?? "None").split("\n").join(" · ");
     const caterer = `${run.event_name} (${run.event_id})\nFinal headcount: ${total}\nDietary: ${diet}`;
+    // Guests who said yes but didn't fit: say so plainly, so a 0 headcount never looks like lost answers.
+    const waitlisted = v.guests.filter((g) => g.label === "Waitlisted");
     return (
       <div className="hero">
         <div className="hero-num">
@@ -166,6 +133,13 @@ function Summary({ v }: { v: RunView }) {
           <span className="hero-of"> attending (of {run.capacity} seats)</span>
         </div>
         <p className="lead">Dietary: {diet}</p>
+        {waitlisted.length ? (
+          <div className="notice" style={{ margin: "0 0 12px" }}>
+            <b>{plural(waitlisted.length, "guest")} said yes but didn't fit</b>, so {waitlisted.length === 1 ? "they were" : "they were all"} put on the waitlist and told so by email:{" "}
+            {waitlisted.map((g) => `${g.name || g.guest_id} (needs ${g.party} seat${g.party === 1 ? "" : "s"})`).join(", ")}. The venue has {run.capacity} seats, VIPs are seated first, then guests in
+            the order they replied, and a party is never split.
+          </div>
+        ) : null}
         <p className="sub small">
           Final headcount emailed to {run.host_email} at {fmtTimeIST(run.closed_at)}. Check it, then pass it on: the desk never contacts the caterer.
         </p>

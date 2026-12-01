@@ -99,6 +99,8 @@ export interface GuestRow {
   reminders: number;
   state: Guest["state"];
   invited: boolean;
+  /** Seats this guest's party needs: 1 + plus-ones. */
+  party: number;
 }
 
 export function guestRows(run: Run, guests: Guest[], messages: Message[]): GuestRow[] {
@@ -128,6 +130,7 @@ export function guestRows(run: Run, guests: Guest[], messages: Message[]): Guest
       reminders: g.reminders_sent,
       state: g.state,
       invited: Boolean(g.invited_at),
+      party: partySize(g),
     };
   });
 }

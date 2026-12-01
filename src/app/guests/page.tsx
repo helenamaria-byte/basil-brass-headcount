@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Empty, SetupNeeded, StatusPill, Vip } from "@/components/ui";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
 import { guestLabel } from "@/lib/views";
-import { isDemo } from "@/lib/demo";
 import type { Run } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +12,7 @@ export default async function Guests({ searchParams }: { searchParams: Promise<{
   const { q = "" } = await searchParams;
   const store = getStore();
   kickTick();
-  const runs = (await store.listRuns(60)).filter((r) => r.status !== "rejected" && r.status !== "superseded" && !isDemo(r)).slice(0, 30);
+  const runs = (await store.listRuns(60)).filter((r) => r.status !== "rejected" && r.status !== "superseded").slice(0, 30);
   const byRun = new Map<string, Run>(runs.map((r) => [r.id, r]));
   const all = (await Promise.all(runs.map((r) => store.getGuests(r.id)))).flat();
   const needle = q.trim().toLowerCase();

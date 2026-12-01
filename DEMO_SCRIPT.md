@@ -67,14 +67,9 @@ If the file is wrong, nothing goes out. The desk lists every problem in plain wo
 
 The owner wanted the number sent straight to the caterer. The desk never does that: it talks to guests and the host only. *(Click "Copy for caterer".)* I check the number, then I pass it on. The software does the chasing; a person signs off on the order.
 
-## Short on time? Use the demo instead of steps 2–4
+## Short on time? Play the tour instead of steps 2-4
 
-*On Home, click "▶ Start the demo", then don't touch anything.* It plays by itself in under a minute with real email both ways: three guests and three cases. Everything but the guests' words is the real desk. The page narrates each step as it happens, tracks the three guests live, and scrolls on its own. You'll see:
-1. **Neha** reply "Yes! Bringing my husband, we're both vegetarian": understood as 2 seats, 2 vegetarian, answered in the same thread.
-2. **Kavya** reply "maybe, let me check": the desk asks her once to confirm; she answers "Yes, just me!" and is counted.
-3. **Rohan** (VIP) never replies: reminders, then at close a separate ESCALATION email and the final headcount.
-
-Talk over it, step by step, and open your inbox mid-demo to show the real emails arriving (the host report goes to the main address). Say plainly that the guests' replies are sent from the desk's own mailbox as stand-ins, since it can't send as their accounts. Everything after that is the genuine pipeline.
+*On Home, click "Watch the whole flow in about a minute".* A cursor plays the whole flow by itself: upload and confirm, the email arriving in Neha's Gmail, her one-page RSVP, Kavya's free-text reply read automatically, the live summary, close with the VIP escalation and final headcount email, then the Excel that the host (not the desk) emails to the caterer. Talk over it step by step. Everyone in it is made up and nothing is sent.
 
 ## 7. Under the hood (10 s, optional)
 

@@ -1,8 +1,7 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { AutoRefresh, Countdown } from "@/components/client";
 import { SetupNeeded } from "@/components/ui";
 import { Upload } from "@/components/Upload";
-import { isDemo } from "@/lib/demo";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
 import { counts } from "@/lib/views";
 import { fmtDateTimeIST, fmtTimeIST } from "@/lib/time";
@@ -14,14 +13,11 @@ export default async function Home() {
   if (!setupStatus().db) return <SetupNeeded />;
   const store = getStore();
   kickTick();
-  const all = (await store.listRuns(80)).filter((r) => r.status !== "superseded");
-  // Demo runs are test data: they never appear under "Needs you" or "Your events". They live under Events â†’ Demo.
-  const demoRuns = all.filter(isDemo);
-  const runs = all.filter((r) => !isDemo(r));
-  const liveDemo = demoRuns.find((r) => r.status === "active" || r.status === "closing");
-  // A blocked upload isn't an event: it only appears under "Needs you", and only while it's recent.
-  const shown = runs.filter((r) => r.status !== "rejected").slice(0, 30);
-  const blocked = runs.filter((r) => r.status === "rejected" && Date.now() - new Date(r.created_at).getTime() < 2 * 3600e3).slice(0, 2);
+  const all = await store.listRuns(80);
+  // Events are live or finished runs. Replaced uploads and blocked files are not events.
+  const shown = all.filter((r) => r.status === "active" || r.status === "closing" || r.status === "closed").slice(0, 30);
+  // A blocked upload only appears under "Needs you", and only while it's recent.
+  const blocked = all.filter((r) => r.status === "rejected" && Date.now() - new Date(r.created_at).getTime() < 2 * 3600e3).slice(0, 2);
   const guests = new Map<string, Guest[]>();
   await Promise.all(shown.map(async (r) => guests.set(r.id, await store.getGuests(r.id))));
   const recentEsc = (await store.recentMessages(60)).filter((m) => m.kind === "escalation" && m.status === "sent" && Date.now() - new Date(m.created_at).getTime() < 24 * 3600e3);
@@ -32,14 +28,12 @@ export default async function Home() {
   for (const r of shown) {
     if (r.status === "active") {
       const silent = guests.get(r.id)!.filter((g) => g.vip && (g.state === "pending" || g.state === "clarifying"));
-      if (silent.length) {
-        seen.add(`${r.id}:silent`);
+      if (silent.length)
         needs.push({
           href: `/events/${r.id}`,
           tone: "brass",
           text: `${r.event_name}: ${silent.length === 1 ? `${silent[0].name || silent[0].guest_id} (VIP) hasn't` : `${silent.length} VIPs haven't`} replied yet. If that doesn't change, you'll get an alert at ${fmtTimeIST(r.closes_at)}.`,
         });
-      }
     }
   }
   for (const r of blocked) {
@@ -49,7 +43,7 @@ export default async function Home() {
   }
   for (const m of recentEsc) {
     const r = shown.find((x) => x.id === m.run_id);
-    if (!r) continue; // a demo or an old event
+    if (!r) continue;
     const key = `${r.id}:esc:${m.guest_id}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -62,7 +56,7 @@ export default async function Home() {
 
   return (
     <>
-      {live.length || liveDemo ? <AutoRefresh seconds={15} /> : null}
+      {live.length ? <AutoRefresh seconds={15} /> : null}
       <div className="col">
         <div className="intro">
           <h1 className="display" style={{ marginBottom: 8 }}>
@@ -73,24 +67,19 @@ export default async function Home() {
               ? `The desk is chasing ${chasing} guest${chasing === 1 ? "" : "s"} for you right now.`
               : "Upload a guest list. The desk emails everyone, chases replies and sends you the final number."}{" "}
             <Link href="/how" className="brass small">
-              How it works â†’
+              How it works →
             </Link>
           </p>
         </div>
-        <section className="demo-card" aria-label="Tour">
-          <div>
-            <div className="eyebrow brass">New here?</div>
-            <h2 className="display" style={{ fontSize: 26, margin: "4px 0 6px" }}>Watch the whole flow in about a minute</h2>
-            <p className="sub small" style={{ margin: 0 }}>
-              A cursor walks through it for you, front and back: upload, the email going out through Gmail, a guest's inbox and reply, the desk reading it, the live summary, the final headcount, and the Excel the host sends to the caterer. Nothing to click, nothing is sent.
-            </p>
-          </div>
-          <Link className="btn brass" href="/tour">
-            ▶ Play the tour
-          </Link>
-        </section>
 
         <Upload />
+
+        <p className="sub small" style={{ margin: "-8px 0 0" }}>
+          New here?{" "}
+          <Link href="/tour" className="brass">
+            Watch the whole flow in about a minute →
+          </Link>
+        </p>
 
         <section className="gets" aria-label="What you get">
           <div>
@@ -114,7 +103,7 @@ export default async function Home() {
             <ul className="needs">
               {needs.slice(0, 5).map((n, i) => (
                 <li key={i} className={n.tone}>
-                  <Link href={n.href}>{n.text} â†’</Link>
+                  <Link href={n.href}>{n.text} →</Link>
                 </li>
               ))}
             </ul>
@@ -129,14 +118,6 @@ export default async function Home() {
               <EventCard key={r.id} run={r} guests={guests.get(r.id) ?? []} />
             ))}
           </div>
-          {demoRuns.length ? (
-            <p className="sub tiny" style={{ marginTop: 14 }}>
-              {demoRuns.length} demo run{demoRuns.length === 1 ? "" : "s"} hidden from this list Â·{" "}
-              <Link href="/events?show=demo" className="brass">
-                see demo runs
-              </Link>
-            </p>
-          ) : null}
         </section>
       </div>
     </>
@@ -158,7 +139,7 @@ function outputs(run: Run, guests: Guest[]): string {
     const over = Math.max(0, counts(run, guests).seatsCommitted - (run.capacity ?? 0));
     if (over > 0) bits.push(`${over} seat${over === 1 ? "" : "s"} over capacity: waitlist at close`);
   }
-  return bits.join(" Â· ");
+  return bits.join(" · ");
 }
 
 function EventCard({ run, guests }: { run: Run; guests: Guest[] }) {
@@ -170,34 +151,34 @@ function EventCard({ run, guests }: { run: Run; guests: Guest[] }) {
     tag = ["green", "Live"];
     line = (
       <>
-        {Math.min(c.seatsCommitted, run.capacity ?? 0)} of {run.capacity} seats Â· {yet} yet to reply Â· closes in <Countdown to={run.closes_at!} />
+        {Math.min(c.seatsCommitted, run.capacity ?? 0)} of {run.capacity} seats · {yet} yet to reply · closes in <Countdown to={run.closes_at!} />
       </>
     );
   } else if (run.status === "closing") {
     tag = ["brass", "Closing"];
-    line = "Seating guests and sending your final headcountâ€¦";
+    line = "Seating guests and sending your final headcount…";
   } else {
     tag = ["blue", "Done"];
     const total = /Total headcount: (\d+)/.exec(run.report_text ?? "")?.[1] ?? c.seatsCommitted;
-    line = `Final: ${total} of ${run.capacity} seats Â· ${fmtDateTimeIST(run.closed_at)}`;
+    line = `Final: ${total} of ${run.capacity} seats · ${fmtDateTimeIST(run.closed_at)}`;
   }
   const extra = outputs(run, guests);
   return (
     <div className="ecard-wrap">
-    <Link href={`/events/${run.id}`} className="ecard">
-      <span className={`pill ${tag[0]}`}>{tag[1]}</span>
-      <span className="ecard-main">
-        <b>{run.event_name}</b> <span className="mono tiny sub">{run.event_id}</span>
-        <span className="ecard-line">{line}</span>
-        {extra ? <span className="ecard-line tiny">{extra}</span> : null}
-      </span>
-      <span className="sub">â†’</span>
-    </Link>
-    {run.status === "closed" ? (
-      <a className="ecard-dl" href={`/api/events/${run.id}/xlsx`}>
-        â¬‡ Excel for caterer
-      </a>
-    ) : null}
+      <Link href={`/events/${run.id}`} className="ecard">
+        <span className={`pill ${tag[0]}`}>{tag[1]}</span>
+        <span className="ecard-main">
+          <b>{run.event_name}</b> <span className="mono tiny sub">{run.event_id}</span>
+          <span className="ecard-line">{line}</span>
+          {extra ? <span className="ecard-line tiny">{extra}</span> : null}
+        </span>
+        <span className="sub">→</span>
+      </Link>
+      {run.status === "closed" ? (
+        <a className="ecard-dl" href={`/api/events/${run.id}/xlsx`}>
+          ⬇ Excel for caterer
+        </a>
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Guest, LogEntry, Message, Run } from "../types";
-import type { DemoReply, NewGuest, NewMessage, NewRun, Store } from "./types";
+import type { NewGuest, NewMessage, NewRun, Store } from "./types";
 
 /** In-memory store with the same uniqueness rules as the database. Used by tests and the simulation. */
 export class MemoryStore implements Store {
@@ -41,7 +41,6 @@ export class MemoryStore implements Store {
     this.guests = this.guests.filter((g) => g.run_id !== id);
     this.messages = this.messages.filter((m) => m.run_id !== id);
     this.logs = this.logs.filter((l) => l.run_id !== id);
-    this.demo = this.demo.filter((d) => d.run_id !== id);
   }
 
   async insertGuests(gs: NewGuest[]) {
@@ -115,23 +114,6 @@ export class MemoryStore implements Store {
   }
   async getLogs(runId: string | null, limit = 500) {
     return this.logs.filter((l) => runId === null || l.run_id === runId).slice(-limit).reverse();
-  }
-
-  demo: DemoReply[] = [];
-  async insertDemoReplies(rows: Omit<DemoReply, "id" | "done_at">[]) {
-    this.demo.push(...rows.map((r) => ({ ...r, id: randomUUID(), done_at: null })));
-  }
-  async dueDemoReplies(nowIso: string, limit: number) {
-    return this.demo.filter((d) => !d.done_at && d.due_at <= nowIso).sort((a, b) => a.due_at.localeCompare(b.due_at)).slice(0, limit).map((d) => ({ ...d }));
-  }
-  async listDemoReplies(runId: string) {
-    return this.demo.filter((d) => d.run_id === runId).sort((a, b) => a.due_at.localeCompare(b.due_at)).map((d) => ({ ...d }));
-  }
-  async claimDemoReply(id: string, nowIso: string) {
-    const d = this.demo.find((x) => x.id === id);
-    if (!d || d.done_at) return false;
-    d.done_at = nowIso;
-    return true;
   }
 
   async tryLock(leaseSec: number, minIntervalSec?: number) {

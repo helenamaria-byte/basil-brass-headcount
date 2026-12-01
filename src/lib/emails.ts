@@ -136,15 +136,6 @@ function card(o: CardOpts): string {
 </div>`;
 }
 
-export const DEMO_EVENT_ID = "SAMPLE";
-const DEMO_NOTE = "DEMO: this email comes from the built-in demo of the Basil & Brass RSVP Desk. No real event is being planned. You can ignore it; there is nothing to reply to.";
-
-/** Every email of the built-in demo says so, at the top, so nobody mistakes it for a real invitation. */
-export function demoMarked(c: EmailContent): EmailContent {
-  const html = `<div style="font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;font-size:13px;color:#7a4b00;background:#fff4dd;border:1px solid #e0b867;border-radius:8px;padding:10px 12px;margin:0 0 14px;max-width:560px"><b>DEMO</b>: this email comes from the built-in demo of the Basil &amp; Brass RSVP Desk. No real event is being planned. You can ignore it; there is nothing to reply to.</div>${c.html}`;
-  return { subject: c.subject, text: `${DEMO_NOTE}\n\n${c.text}`, html };
-}
-
 export function tag(eventId: string | null | undefined): string {
   return `[${eventId && eventId.trim() ? eventId.trim() : "NO-EVENT-ID"}]`;
 }

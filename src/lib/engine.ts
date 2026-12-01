@@ -656,6 +656,11 @@ export async function closeRun(deps: Deps, ctx: Ctx | null, runIn: Run) {
     });
   }
   const guests = await store.getGuests(run.id);
+  // Safety net: never send close-time emails from a guest list that doesn't show the seating yet.
+  if (guests.some((g) => !g.final_status)) {
+    await store.log({ run_id: run.id, guest_id: null, type: "close_retry", detail: "Seating not visible yet; finishing the close on the next tick." });
+    return;
+  }
   // 1. Escalations first: one separate email per silent VIP.
   for (const g of guests.filter((x) => x.vip && x.final_status === "NO_REPLY")) {
     if (!budgetLeft(ctx)) return;

@@ -67,6 +67,10 @@ If the file is wrong, nothing goes out. The desk lists every problem in plain wo
 
 The owner wanted the number sent straight to the caterer. The desk never does that: it talks to guests and the host only. *(Click "Copy for caterer".)* I check the number, then I pass it on. The software does the chasing; a person signs off on the order.
 
+## Short on time? Use the sample event instead of steps 2–4
+
+*On Home, click "Try a sample event".* It runs a built-in dinner: eight guests on test addresses, seven seats, a three-minute window. Their replies are scripted, but everything else is the real desk. You'll watch Neha say yes with her husband, Kavya say "maybe" then "yes", Vikram ask to stop, a Hinglish reply, an out-of-office, and Rohan (a VIP) stay silent. At close, Kavya doesn't fit and is waitlisted, Rohan is escalated, and the Report tab shows the final email. Nothing is actually emailed. Say so on camera, and show one real email from step 2 if you can.
+
 ## 7. Under the hood (10 s, optional)
 
 *Show the GitHub repo and `/api/health`.*

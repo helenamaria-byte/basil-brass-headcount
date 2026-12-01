@@ -12,7 +12,9 @@ export class SupabaseStore implements Store {
   constructor(url: string, serviceKey: string) {
     this.db = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
-      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+      // Every read must be fresh. Ticks can run inside a page render (lazy ticks), where Next.js
+      // memoizes identical GET fetches for the whole render; a per-request AbortSignal opts out.
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal: init?.signal ?? new AbortController().signal }) },
     });
   }
 

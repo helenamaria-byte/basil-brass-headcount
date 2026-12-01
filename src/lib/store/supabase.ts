@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Guest, LogEntry, Message, Run } from "../types";
-import type { NewGuest, NewMessage, NewRun, Store } from "./types";
+import type { DemoReply, NewGuest, NewMessage, NewRun, Store } from "./types";
 
 function check<T>(res: { data: T; error: { message: string; code?: string } | null }, what: string): T {
   if (res.error) throw new Error(`${what}: ${res.error.message}`);
@@ -126,6 +126,23 @@ export class SupabaseStore implements Store {
     let q = this.db.from("event_log").select("*").order("at", { ascending: false }).order("id", { ascending: false }).limit(limit);
     if (runId) q = q.eq("run_id", runId);
     return (check(await q, "getLogs") as LogEntry[]).map((l) => ({ ...l, id: String(l.id) }));
+  }
+
+  async insertDemoReplies(rows: Omit<DemoReply, "id" | "done_at">[]) {
+    check(await this.db.from("demo_replies").insert(rows), "insertDemoReplies");
+  }
+  async dueDemoReplies(nowIso: string, limit: number) {
+    const res = await this.db.from("demo_replies").select("*").is("done_at", null).lte("due_at", nowIso).order("due_at").limit(limit);
+    if (res.error) {
+      // Table missing (migration not applied yet) must never break a tick.
+      if (/demo_replies/.test(res.error.message)) return [];
+      throw new Error(`dueDemoReplies: ${res.error.message}`);
+    }
+    return res.data as DemoReply[];
+  }
+  async claimDemoReply(id: string, nowIso: string) {
+    const rows = check(await this.db.from("demo_replies").update({ done_at: nowIso }).eq("id", id).is("done_at", null).select("id"), "claimDemoReply") as { id: string }[];
+    return rows.length === 1;
   }
 
   async tryLock(leaseSec: number, minIntervalSec = 0) {

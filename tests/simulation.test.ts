@@ -3,6 +3,7 @@ import { parseWorkbook } from "../src/lib/parse";
 import { notifyHostOfRejection, rejectUpload, startRun, tick, closeRun } from "../src/lib/engine";
 import { classifyWith, type Classifier } from "../src/lib/classify";
 import { harness, makeFile, xlsx, GUEST_HEADERS, type Rows } from "./helpers";
+import { createDemo } from "../src/lib/demo";
 
 type H = ReturnType<typeof harness>;
 const HOST = "host@agency.in";
@@ -396,6 +397,24 @@ describe("end-to-end simulation (fake mail, fake clock)", () => {
     const g = (await h.store.getGuests(run.id))[0];
     expect(g.state).toBe("yes");
     expect(g.plus_ones).toBe(1);
+  });
+
+  it("sample event: scripted replies run the real pipeline end to end and nothing is emailed", async () => {
+    const h = harness();
+    const { run } = await createDemo(h.deps);
+    for (let s = 0; s <= 200; s += 10) {
+      await tick(h.deps);
+      h.advance(10 / 60);
+    }
+    expect(h.mailer.sent).toHaveLength(0);
+    expect(await report(h, run.id)).toBe(
+      "G001 | ATTENDING | 2\nG002 | DECLINED | 0\nG003 | WAITLISTED | 0\nG004 | NO_REPLY | 0\nG005 | ATTENDING | 3\nG006 | DECLINED | 0\nG007 | ATTENDING | 2\nG008 | NO_REPLY | 0\n\nTotal headcount: 7\n\nDietary requirements:\nVegetarian: 2\nJain: 1",
+    );
+    const kinds = h.store.messages.filter((m) => m.run_id === run.id && m.direction === "out").map((m) => `${m.kind}:${m.guest_id ?? "host"}`);
+    expect(kinds).toEqual(expect.arrayContaining(["clarify:G003", "escalation:G004", "final:host", "waitlist:G003", "reminder1:G004", "reminder2:G004"]));
+    // Vikram opts out at 70 s: reminder 1 (60 s) went before that, nothing after.
+    expect(kinds.filter((k) => k.endsWith(":G006"))).toEqual(["invite:G006", "reminder1:G006"]);
+    expect(h.store.messages.every((m) => m.direction === "in" || m.status === "skipped")).toBe(true);
   });
 
   it("guards: the desk refuses to email anyone but the guest or host", async () => {

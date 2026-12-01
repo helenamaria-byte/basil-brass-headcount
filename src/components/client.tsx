@@ -63,6 +63,39 @@ export function Countdown({ to, done = "closing…", className }: { to: string; 
   );
 }
 
+/** Starts (or reopens) the built-in sample event and goes to it. */
+export function SampleButton({ className = "btn ghost", label = "Try a sample event" }: { className?: string; label?: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setErr(null);
+          try {
+            const res = await fetch("/api/demo", { method: "POST" });
+            const body = await res.json().catch(() => null);
+            if (body?.runId) router.push(`/events/${body.runId}`);
+            else setErr(body?.error ?? "Couldn't start the sample. Please try again.");
+          } catch {
+            setErr("Couldn't reach the desk. Please try again.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? "Starting…" : label}
+      </button>
+      {err ? <span className="coral small">{err}</span> : null}
+    </>
+  );
+}
+
 export function CopyButton({ text, label, className = "btn ghost" }: { text: string; label: string; className?: string }) {
   const [done, setDone] = useState(false);
   return (

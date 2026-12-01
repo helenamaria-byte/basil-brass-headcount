@@ -286,6 +286,7 @@ export async function tick(deps: Deps, opts: { lazy?: boolean } = {}): Promise<T
         await deps.store.log({ run_id: null, guest_id: null, type: "tick_error", detail: `${name}: ${msg.slice(0, 300)}` }).catch(() => {});
       }
     };
+    await step("sample replies", () => processDemoReplies(deps, ctx));
     await step("inbound", () => processInbound(deps, ctx));
     const runs = await deps.store.liveRuns();
     for (const run of runs) {
@@ -349,7 +350,7 @@ async function sendReminders(deps: Deps, ctx: Ctx, run: Run) {
         g.state === "pending" &&
         g.reminders_sent === k - 1 &&
         canEmailGuest(g) &&
-        !g.undeliverable &&
+        // test-domain guests still get a reminder *recorded* (sendOnce never actually sends to them)
         !g.bounced &&
         (k === 1 || !g.last_reminder_at || now.getTime() - new Date(g.last_reminder_at).getTime() >= config.MIN_MINUTES_BETWEEN_REMINDERS * 60000),
     );
@@ -380,6 +381,39 @@ async function sendReminders(deps: Deps, ctx: Ctx, run: Run) {
       },
       ctx,
     );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sample event: scripted replies go through the exact same path as real email
+// ---------------------------------------------------------------------------
+
+async function processDemoReplies(deps: Deps, ctx: Ctx) {
+  const now = deps.now().toISOString();
+  const due = await deps.store.dueDemoReplies(now, 20);
+  for (const d of due) {
+    if (!budgetLeft(ctx)) break;
+    if (!(await deps.store.claimDemoReply(d.id, now))) continue;
+    const run = await deps.store.getRun(d.run_id);
+    if (!run) continue;
+    const guest = (await deps.store.getGuests(run.id)).find((g) => g.guest_id === d.guest_id);
+    if (!guest) continue;
+    const invite = (await deps.store.getMessages(run.id)).find((m) => m.kind === "invite" && m.guest_id === d.guest_id);
+    const ref = invite?.smtp_message_id ?? null;
+    ctx.out.inbound++;
+    await handleInbound(deps, ctx, {
+      messageId: `<sample-${d.id}@sample.basil-brass.desk>`,
+      from: guest.email,
+      fromName: guest.name,
+      subject: `Re: ${E.inviteSubject(run)}`,
+      text: d.body,
+      date: deps.now(),
+      inReplyTo: ref,
+      references: ref ? [ref] : [],
+      isOwn: false,
+      isBounce: false,
+      bounceRecipients: [],
+    });
   }
 }
 

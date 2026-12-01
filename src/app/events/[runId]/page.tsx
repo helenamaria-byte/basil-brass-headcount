@@ -7,6 +7,7 @@ import { getStore, kickTick, setupStatus } from "@/lib/runtime";
 import { fmtDateTimeIST, fmtTimeIST } from "@/lib/time";
 import type { Classification, LogEntry, Message } from "@/lib/types";
 import { loadRunView, type GuestRow, type RunView } from "@/lib/views";
+import { isDemo } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,13 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         ← Events
       </Link>
       <Header v={v} />
+      {isDemo(run) ? (
+        <div className="demo-banner">
+          <b>Sample event.</b> The guests use test addresses and their replies are scripted, but everything else is the real desk: Gemini reads each reply, the desk answers, chases,
+          seats and writes the report. Nothing is actually emailed; each email is recorded so you can read it.{" "}
+          {live ? "Replies arrive over about two minutes; RSVPs close after three." : null}
+        </div>
+      ) : null}
 
       {run.status === "rejected" ? (
         <Blocked v={v} />
@@ -488,8 +496,12 @@ const FILTERS: Record<string, (g: GuestRow) => boolean> = {
 };
 
 function whatWeDid(g: GuestRow, closed: boolean): string {
-  if (g.undeliverable) return "Not emailed: test address that can't receive mail.";
   if (g.bounced) return "Email bounced, so we stopped.";
+  const note = g.undeliverable ? " (test address: recorded, not sent)" : "";
+  return whatWeDidCore(g, closed) + note;
+}
+
+function whatWeDidCore(g: GuestRow, closed: boolean): string {
   switch (g.label) {
     case "Attending":
       return closed ? `Confirmed ${plural(g.seats, "seat")}.` : `Noted ${plural(g.seats, "seat")}; confirm at close.`;
@@ -634,7 +646,7 @@ function Conversations({ v, guestId }: { v: RunView; guestId?: string }) {
                   <div key={m.id} className="thread">
                     <div className={`meta ${m.direction === "out" ? "right" : ""}`}>
                       {m.direction === "out" ? `The desk · ${m.kind.replace(/\d$/, "")}` : g.name || g.guest_id} · {fmtTimeIST(m.sent_at ?? m.created_at)}
-                      {m.direction === "out" && m.status !== "sent" ? ` · ${m.status}` : ""}
+                      {m.direction === "out" && m.status === "skipped" ? " · recorded, not sent (test address)" : m.direction === "out" && m.status !== "sent" ? ` · ${m.status}` : ""}
                     </div>
                     <div className={`bubble ${m.direction === "out" ? "desk" : "guest"}`}>{bubble(m)}</div>
                     {m.direction === "in" && p?.late ? <span className="understood late">arrived after close · not counted</span> : null}

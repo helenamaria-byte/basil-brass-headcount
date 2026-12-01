@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AutoRefresh, Countdown } from "@/components/client";
+import { AutoRefresh, Countdown, SampleButton } from "@/components/client";
 import { SetupNeeded } from "@/components/ui";
 import { Upload } from "@/components/Upload";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
@@ -67,6 +67,10 @@ export default async function Home() {
           </p>
         </div>
         <Upload />
+        <div className="sample-row">
+          <span className="sub small">No file handy? Watch the desk handle a sample dinner: 8 guests reply over about two minutes. Nothing is really emailed.</span>
+          <SampleButton className="btn ghost small" />
+        </div>
 
 
         {needs.length ? (

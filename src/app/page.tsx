@@ -13,8 +13,11 @@ export default async function Home() {
   if (!setupStatus().db) return <SetupNeeded />;
   const store = getStore();
   kickTick();
-  const runs = (await store.listRuns(60)).filter((r) => r.status !== "superseded");
-  const shown = runs.slice(0, 30);
+  const all = (await store.listRuns(60)).filter((r) => r.status !== "superseded");
+  const runs = all;
+  // A blocked upload isn't an event: it only appears under "Needs you", and only while it's recent.
+  const shown = all.filter((r) => r.status !== "rejected").slice(0, 30);
+  const blocked = all.filter((r) => r.status === "rejected" && Date.now() - new Date(r.created_at).getTime() < 2 * 3600e3).slice(0, 2);
   const guests = new Map<string, Guest[]>();
   await Promise.all(shown.filter((r) => r.status !== "rejected").map(async (r) => guests.set(r.id, await store.getGuests(r.id))));
   const recentEsc = (await store.recentMessages(60)).filter((m) => m.kind === "escalation" && m.status === "sent" && Date.now() - new Date(m.created_at).getTime() < 24 * 3600e3);
@@ -31,12 +34,16 @@ export default async function Home() {
           text: `${r.event_name}: ${silent.length === 1 ? `${silent[0].name || silent[0].guest_id} (VIP) hasn't` : `${silent.length} VIPs haven't`} replied yet. If that doesn't change, you'll get an alert at ${fmtTimeIST(r.closes_at)}.`,
         });
     }
-    if (r.status === "rejected" && Date.now() - new Date(r.created_at).getTime() < 24 * 3600e3)
-      needs.push({ href: `/events/${r.id}`, tone: "coral", text: `${r.file_name ?? "A file"} was blocked, so nothing was sent. ${r.errors?.length ?? 0} thing${r.errors?.length === 1 ? "" : "s"} to fix.` });
+  }
+  for (const r of blocked) {
+    const n = r.errors?.length ?? 0;
+    const what = r.event_id !== "NO-EVENT-ID" ? `The guest list for ${r.event_name || r.event_id}` : "An uploaded file";
+    needs.push({ href: `/events/${r.id}`, tone: "coral", text: `${what} couldn't be used: ${r.errors?.[0]?.message ?? "it has problems."}${n > 1 ? ` (+${n - 1} more)` : ""} No guest was emailed.` });
   }
   for (const m of recentEsc) {
     const r = runs.find((x) => x.id === m.run_id);
-    if (r) needs.push({ href: `/events/${r.id}`, tone: "brass", text: `${r.event_name}: VIP ${m.guest_id} never replied and isn't counted. Your call.` });
+    const g = r ? guests.get(r.id)?.find((x) => x.guest_id === m.guest_id) : undefined;
+    if (r) needs.push({ href: `/events/${r.id}`, tone: "brass", text: `${r.event_name}: ${g?.name || m.guest_id} (VIP) never replied, so they aren't counted. Your call.` });
   }
 
   const live = shown.filter((r) => r.status === "active" || r.status === "closing");

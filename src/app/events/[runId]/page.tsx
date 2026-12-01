@@ -170,11 +170,17 @@ function Summary({ v }: { v: RunView }) {
           Final headcount emailed to {run.host_email} at {fmtTimeIST(run.closed_at)}. Check it, then pass it on: the desk never contacts the caterer.
         </p>
         <div className="row">
-          <CopyButton text={caterer} label="Copy for caterer" className="btn brass" />
+          <a className="btn brass" href={`/api/events/${run.id}/xlsx`}>
+            Download Excel for caterer
+          </a>
+          <CopyButton text={caterer} label="Copy as text" className="btn ghost" />
           <a className="btn ghost" href={`/api/events/${run.id}/csv`}>
-            Download CSV
+            Full guest list (CSV, for you)
           </a>
         </div>
+        <p className="sub tiny" style={{ margin: "10px 0 0" }}>
+          The Excel file has the headcount, dietary counts and attending guests with their seats and meals. It has no email addresses, so it's safe to send on.
+        </p>
       </div>
     );
   }
@@ -198,6 +204,12 @@ function Summary({ v }: { v: RunView }) {
       </p>
       <p className="sub small" style={{ margin: 0 }}>
         {c.attending} coming · {c.declined} not coming · {c.clarifying} being asked to confirm · {yet} yet to reply
+      </p>
+      <p className="small" style={{ margin: "12px 0 0" }}>
+        <a className="brass" href={`/api/events/${run.id}/xlsx`}>
+          Download a draft Excel for the caterer
+        </a>{" "}
+        <span className="sub">(marked DRAFT until RSVPs close; the final one appears here when they do)</span>
       </p>
     </div>
   );
@@ -751,8 +763,11 @@ function Report({ v }: { v: RunView }) {
           <a className="btn ghost small" href={`/api/events/${run.id}/report`}>
             Raw text
           </a>
+          <a className="btn brass small" href={`/api/events/${run.id}/xlsx`}>
+            Excel for caterer
+          </a>
           <a className="btn ghost small" href={`/api/events/${run.id}/csv`}>
-            CSV
+            Full list (CSV)
           </a>
         </div>
       </div>

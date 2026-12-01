@@ -190,6 +190,7 @@ function EventCard({ run, guests }: { run: Run; guests: Guest[] }) {
   }
   const extra = outputs(run, guests);
   return (
+    <div className="ecard-wrap">
     <Link href={`/events/${run.id}`} className="ecard">
       <span className={`pill ${tag[0]}`}>{tag[1]}</span>
       <span className="ecard-main">
@@ -199,5 +200,11 @@ function EventCard({ run, guests }: { run: Run; guests: Guest[] }) {
       </span>
       <span className="sub">→</span>
     </Link>
+    {run.status === "closed" ? (
+      <a className="ecard-dl" href={`/api/events/${run.id}/xlsx`}>
+        ⬇ Excel for caterer
+      </a>
+    ) : null}
+    </div>
   );
 }

@@ -307,6 +307,9 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 .cards { display: grid; gap: 10px; }
 .ecard { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 18px; }
 .ecard:hover { text-decoration: none; border-color: var(--line-2); background: var(--card-2); }
+.ecard-wrap { position: relative; }
+.ecard-wrap .ecard { padding-right: 18px; }
+.ecard-dl { display: inline-block; margin: 6px 0 0 18px; font-size: 13px; color: var(--brass); }
 .ecard-main { min-width: 0; }
 .ecard-line { display: block; color: var(--ink-2); font-size: 14px; }
 

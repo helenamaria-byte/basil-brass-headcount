@@ -36,6 +36,14 @@ export class MemoryStore implements Store {
     return this.runs.filter((r) => r.status === "active" || r.status === "closing").map((r) => ({ ...r }));
   }
 
+  async deleteRun(id: string) {
+    this.runs = this.runs.filter((r) => r.id !== id);
+    this.guests = this.guests.filter((g) => g.run_id !== id);
+    this.messages = this.messages.filter((m) => m.run_id !== id);
+    this.logs = this.logs.filter((l) => l.run_id !== id);
+    this.demo = this.demo.filter((d) => d.run_id !== id);
+  }
+
   async insertGuests(gs: NewGuest[]) {
     const out = gs.map((g) => ({ ...g, id: randomUUID() }));
     this.guests.push(...out);

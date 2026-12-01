@@ -35,6 +35,10 @@ export class SupabaseStore implements Store {
     return check(await this.db.from("runs").select("*").in("status", ["active", "closing"]).order("created_at"), "liveRuns") as Run[];
   }
 
+  async deleteRun(id: string) {
+    check(await this.db.from("runs").delete().eq("id", id), "deleteRun");
+  }
+
   async insertGuests(gs: NewGuest[]) {
     const out: Guest[] = [];
     for (let i = 0; i < gs.length; i += 500) {

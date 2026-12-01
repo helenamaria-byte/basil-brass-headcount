@@ -13,7 +13,8 @@ import type { Run } from "./types";
  * as real emails into the desk mailbox (sent from it as stand-ins, since we can't send as their accounts)
  * and are read over IMAP like any reply. Without them, it uses example.com test addresses and sends nothing.
  */
-export const DEMO_EVENT_ID = "SAMPLE";
+import { DEMO_EVENT_ID } from "./emails";
+export { DEMO_EVENT_ID };
 
 export function isDemo(run: Pick<Run, "event_id">): boolean {
   return run.event_id === DEMO_EVENT_ID;
@@ -46,12 +47,15 @@ export function demoTargets(): { real: boolean; guests: string[]; host: string }
 
 export async function createDemo(deps: Deps) {
   const t = demoTargets();
+  // Keep the database tidy: older finished demo runs are removed (only the latest few stay).
+  const old = (await deps.store.listRuns(100)).filter((r) => isDemo(r) && (r.status === "closed" || r.status === "superseded" || r.status === "rejected"));
+  for (const r of old.slice(2)) await deps.store.deleteRun(r.id).catch(() => {});
   const { run, guests } = await startRun(
     deps,
     {
       event: {
         event_id: DEMO_EVENT_ID,
-        event_name: "Sample dinner",
+        event_name: "Demo dinner (not a real event)",
         venue_capacity: DEMO.capacity,
         host_email: t.host,
         reminder_gap_minutes: DEMO.gap,
@@ -60,7 +64,7 @@ export async function createDemo(deps: Deps) {
       guests: NAMES.map(([guest_id, name, vip], i) => ({ guest_id, name, email: t.guests[i], vip, row: i + 2, row_order: i })),
       warnings: [
         t.real
-          ? "Sample event: real emails go to three test inboxes. The guests' replies are emailed from the desk's own mailbox as stand-ins and read back over IMAP."
+          ? "Demo: emails go only to three sandbox test inboxes set up by the owner, and every one is marked DEMO. The guests' replies are emailed from the desk's own mailbox as stand-ins and read back over IMAP."
           : "Sample event: guests use test addresses and their replies are simulated, so no real email is sent.",
       ],
     },

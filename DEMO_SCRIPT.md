@@ -25,7 +25,7 @@ This is the Headcount Desk. The host does one thing, upload the list, and gets o
 
 *On the home page, drag the demo file onto "Drop your guest list here".*
 
-The desk checks the whole file first. *(Point at the green line.)* "Looks good: 4 guests, 3 seats. Invitations are going out now." There's no Send button. It just starts.
+The desk checks the whole file first and shows a summary: how many guests and VIPs, the capacity, where the host report goes, when RSVPs close and when reminders go. Nothing has been sent yet; this is the moment to catch a wrong file. *(Click "Send 4 invitations now".)*
 
 *Click "Open event".*
 

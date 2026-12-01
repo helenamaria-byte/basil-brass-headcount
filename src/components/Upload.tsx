@@ -7,15 +7,36 @@ import type { ValidationIssue } from "@/lib/types";
 
 const MAX = 5 * 1024 * 1024;
 
+interface Summary {
+  eventId: string;
+  eventName: string;
+  hostEmail: string;
+  capacity: number;
+  guests: number;
+  vips: number;
+  gapMinutes: number;
+  windowMinutes: number;
+  closesAt: string;
+  reminders: string[];
+  testAddresses: number;
+  sample: { id: string; name: string; email: string; vip: boolean }[];
+  replaces: { name: string; startedAt: string | null } | null;
+}
+
 type State =
   | { kind: "idle" }
   | { kind: "checking"; name: string }
+  | { kind: "confirm"; file: File; summary: Summary; warnings: string[] }
   | { kind: "blocked"; name: string; errors: ValidationIssue[]; hostNotified: boolean }
   | { kind: "started"; runId: string; name: string; guests: number; capacity: number; closesAt: string; warnings: string[] }
   | { kind: "error"; message: string };
 
 function closeTime(iso: string) {
   return new Date(iso).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?(am|pm|AM|PM)$/, (m) => " " + m.trim().toLowerCase());
+}
+
+function mins(n: number) {
+  return n >= 120 ? `${(n / 60).toFixed(n % 60 ? 1 : 0)} hours` : `${n} min`;
 }
 
 /** The one action a host takes: drop the guest list. The file is checked in place. */
@@ -25,6 +46,27 @@ export function Upload() {
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
+  /** Step 1: check the file and show what would happen. Nothing is recorded and nobody is emailed. */
+  async function review(file: File) {
+    if (file.size > MAX) return send(file); // shows the size problem through the normal blocked flow
+    setState({ kind: "checking", name: file.name });
+    try {
+      const fd = new FormData();
+      fd.append("file", file, file.name);
+      const res = await fetch("/api/events/preview", { method: "POST", body: fd });
+      const body: any = await res.json().catch(() => null);
+      if (res.ok && body?.ok) {
+        setState({ kind: "confirm", file, summary: body.summary, warnings: body.warnings ?? [] });
+        return;
+      }
+      // Not a valid file: the normal flow records the problem and emails the host the list. Guests get nothing.
+      await send(file);
+    } catch {
+      setState({ kind: "error", message: "Couldn't reach the desk. Check your connection and try again." });
+    }
+  }
+
+  /** Step 2: the host confirmed. Now the invitations really go out. */
   async function send(file: File) {
     if (file.size > MAX) {
       setState({ kind: "blocked", name: file.name, hostNotified: false, errors: [{ sheet: "File", row: null, field: "file", message: `The file is ${(file.size / 1024 / 1024).toFixed(1)} MB; the limit is 5 MB.`, fix: "Remove images or extra sheets." }] });
@@ -54,7 +96,7 @@ export function Upload() {
 
   function pick(files: FileList | null) {
     const f = files?.[0];
-    if (f) void send(f);
+    if (f) void review(f);
     if (input.current) input.current.value = "";
   }
 
@@ -76,7 +118,7 @@ export function Upload() {
         <input ref={input} type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onChange={(e) => pick(e.target.files)} />
         <div className="display" style={{ fontSize: 28 }}>{state.kind === "checking" ? `Checking ${state.name}…` : "Drop your guest list here"}</div>
         <p className="sub" style={{ margin: "6px 0 16px" }}>
-          One Excel file per event. We check it first, then invite everyone straight away.
+          One Excel file per event. We check it and show you a summary; nothing is sent until you confirm.
         </p>
         <span className="btn brass" style={{ pointerEvents: "none" }}>
           Choose file
@@ -88,6 +130,78 @@ export function Upload() {
           </a>
         </p>
       </label>
+
+      {state.kind === "confirm" ? (
+        <div className="confirm" role="region" aria-label="Check before sending">
+          <div className="eyebrow brass">Check before anything is sent</div>
+          <h2 className="display" style={{ fontSize: 26, margin: "4px 0 0" }}>
+            {state.summary.eventName} <span className="mono tiny sub">{state.summary.eventId}</span>
+          </h2>
+          <dl>
+            <dt>Guests</dt>
+            <dd>
+              <b>{state.summary.guests}</b> will each get an invitation ({state.summary.vips} VIP{state.summary.vips === 1 ? "" : "s"})
+            </dd>
+            <dt>Venue capacity</dt>
+            <dd>
+              <b>{state.summary.capacity}</b> seats, plus-ones included
+            </dd>
+            <dt>Host report goes to</dt>
+            <dd>
+              <b>{state.summary.hostEmail}</b>
+            </dd>
+            <dt>RSVPs close</dt>
+            <dd>
+              {mins(state.summary.windowMinutes)} after you confirm, at about <b>{closeTime(state.summary.closesAt)}</b> IST
+            </dd>
+            <dt>Reminders</dt>
+            <dd>
+              {state.summary.reminders.length
+                ? `${state.summary.reminders.length} (at ${state.summary.reminders.map(closeTime).join(" and ")}), only to guests who haven't replied`
+                : `none: the ${mins(state.summary.gapMinutes)} gap doesn't fit inside the ${mins(state.summary.windowMinutes)} window`}
+            </dd>
+          </dl>
+          <div className="small sub" style={{ marginBottom: 6 }}>
+            First guests in the file:
+          </div>
+          <ul className="guest-prev">
+            {state.summary.sample.map((g) => (
+              <li key={g.id}>
+                {g.name || "(no name)"} {g.vip ? "♛ " : ""}· {g.email}
+              </li>
+            ))}
+            {state.summary.guests > state.summary.sample.length ? <li>…and {state.summary.guests - state.summary.sample.length} more</li> : null}
+          </ul>
+          {state.summary.replaces ? (
+            <div className="notice" style={{ marginBottom: 12 }}>
+              <b>This replaces a live event.</b> {state.summary.replaces.name} ({state.summary.eventId}) is still collecting RSVPs. Confirming stops it and starts this one.
+            </div>
+          ) : null}
+          {state.summary.testAddresses > 0 ? (
+            <div className="notice" style={{ marginBottom: 12 }}>
+              {state.summary.testAddresses} guest address(es) use a test domain such as example.com that can't receive mail, so the desk will record but not send those.
+            </div>
+          ) : null}
+          {state.warnings.length ? (
+            <ul className="small sub" style={{ paddingLeft: 18 }}>
+              {state.warnings.map((w, i) => (
+                <li key={i}>{w}</li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="row">
+            <button className="btn brass" type="button" onClick={() => void send(state.file)}>
+              Send {state.summary.guests} invitation{state.summary.guests === 1 ? "" : "s"} now
+            </button>
+            <button className="btn ghost" type="button" onClick={() => setState({ kind: "idle" })}>
+              Cancel: nothing was sent
+            </button>
+          </div>
+          <p className="tiny sub" style={{ marginBottom: 0 }}>
+            Wrong file? Cancel and pick another. Once you confirm, guests are emailed straight away.
+          </p>
+        </div>
+      ) : null}
 
       {state.kind === "started" ? (
         <div className="result ok">

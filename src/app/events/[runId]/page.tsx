@@ -45,7 +45,8 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           <div className="demo-banner">
             {real ? (
               <>
-                <b>Demo, with real email.</b> The desk really emails three test inboxes through Gmail. Each guest's reply is a real email back into the desk's mailbox (sent from that mailbox
+                <b>Demo, with real email to sandbox inboxes only.</b> These guests are made up. The desk really emails three sandbox test inboxes set up by the owner (and nobody else), and every
+                email is marked DEMO. Each guest's reply is a real email back into the desk's mailbox (sent from that mailbox
                 as a stand-in, since it can't send as their accounts) and is read over IMAP like any reply. Gemini reads it, the desk answers, chases, seats and reports. Timings are a time-lapse
                 (reminder every 12 s, close after 40 s); a real event uses the file's own, e.g. 15 min and 45 min.
               </>

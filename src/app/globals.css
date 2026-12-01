@@ -245,6 +245,15 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 .convo-item:hover { text-decoration: none; background: var(--card-2); }
 .convo-item.on { background: var(--card-2); outline: 1px solid var(--line-2); }
 
+.gets { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.gets > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; font-size: 14px; color: var(--ink-2); }
+.gets b { display: block; color: var(--ink); margin-bottom: 4px; }
+@media (max-width: 720px) { .gets { grid-template-columns: 1fr; } }
+.confirm { background: var(--card); border: 1px solid rgba(224, 184, 103, 0.55); border-radius: var(--radius); padding: 22px 24px; }
+.confirm dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 14px 0; font-size: 14px; }
+.confirm dt { color: var(--muted); }
+.confirm dd { margin: 0; overflow-wrap: anywhere; }
+.confirm .guest-prev { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; padding-left: 18px; }
 .how { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
 .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 14px; }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; font-size: 14px; color: var(--ink-2); }

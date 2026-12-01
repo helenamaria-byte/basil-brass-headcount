@@ -75,6 +75,8 @@ async function sendOnce(deps: Deps, ctx: Ctx | null, a: SendArgs): Promise<SendR
   const store = deps.store;
   const run = a.run;
   const to = a.to.toLowerCase();
+  // The built-in demo's emails say so at the top and can never be taken for a real invitation.
+  const content = run.event_id === E.DEMO_EVENT_ID ? E.demoMarked(a.content) : a.content;
   // Guard: the desk only ever writes to a guest in this file (their own address) or this event's host. Never anyone else.
   if (a.guest) {
     if (a.guest.run_id !== run.id || to !== a.guest.email) throw new Error(`refusing to send ${a.kind}: address is not this guest's`);
@@ -95,10 +97,10 @@ async function sendOnce(deps: Deps, ctx: Ctx | null, a: SendArgs): Promise<SendR
     dedupe_key: a.dedupeKey,
     to_email: to,
     from_email: deps.deskAddress,
-    subject: a.content.subject,
+    subject: content.subject,
     smtp_message_id: smtpId,
     in_reply_to: a.inReplyTo ?? null,
-    body_text: a.content.text,
+    body_text: content.text,
     parsed: null,
     status: undeliverable ? "skipped" : "pending",
     error: undeliverable ? (a.guest?.bounced ? "address bounced earlier; not sent" : "reserved test domain cannot receive mail; not sent") : null,
@@ -116,15 +118,15 @@ async function sendOnce(deps: Deps, ctx: Ctx | null, a: SendArgs): Promise<SendR
     try {
       const res = await deps.mailer.send({
         to,
-        subject: a.content.subject,
-        text: a.content.text,
-        html: a.content.html,
+        subject: content.subject,
+        text: content.text,
+        html: content.html,
         messageId: smtpId,
         inReplyTo: a.inReplyTo ?? null,
         references: a.references,
       });
       await store.updateMessage(claimed.id, { status: "sent", sent_at: deps.now().toISOString(), smtp_message_id: res.messageId || smtpId, error: attempt > 1 ? `sent on attempt ${attempt}` : null });
-      await store.log({ run_id: run.id, guest_id: a.guest?.guest_id ?? a.aboutGuestId ?? null, type: `sent_${a.kind}`, detail: `${a.content.subject} → ${to}` });
+      await store.log({ run_id: run.id, guest_id: a.guest?.guest_id ?? a.aboutGuestId ?? null, type: `sent_${a.kind}`, detail: `${content.subject} → ${to}` });
       if (ctx) ctx.out.sent++;
       return "sent";
     } catch (e) {

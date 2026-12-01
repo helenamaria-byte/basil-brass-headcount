@@ -438,6 +438,11 @@ describe("end-to-end simulation (fake mail, fake clock)", () => {
       expect(h.mailer.sent.filter((m) => m.asGuest)).toHaveLength(3); // the three scripted replies
       expect(h.mailer.to("host@agency.in").map((m) => m.subject)).toEqual(["[SAMPLE] ESCALATION [G003]", "[SAMPLE] Final headcount"]);
       expect(h.mailer.to("a2@guests.in").some((m) => /reply yes or no/.test(m.text))).toBe(true);
+      // every email the desk sends from the demo says DEMO at the top (text and HTML)
+      const fromDesk = h.mailer.sent.filter((m) => !m.asGuest);
+      expect(fromDesk.length).toBeGreaterThan(5);
+      expect(fromDesk.every((m) => m.text.startsWith("DEMO: this email comes from the built-in demo") && m.html.includes("<b>DEMO</b>"))).toBe(true);
+      expect(h.mailer.to("a1@guests.in")[0].subject).toBe("[SAMPLE] You're invited: Demo dinner (not a real event)");
     } finally {
       delete process.env.DEMO_GUEST_EMAILS;
       delete process.env.DEMO_HOST_EMAIL;

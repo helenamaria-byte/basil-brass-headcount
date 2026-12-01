@@ -25,6 +25,9 @@ export interface Store {
   /** Runs with status active or closing. */
   liveRuns(): Promise<Run[]>;
 
+  /** Deletes a run with its guests, messages and log (cascade). Used to prune old demo runs. */
+  deleteRun(id: string): Promise<void>;
+
   insertGuests(guests: NewGuest[]): Promise<Guest[]>;
   getGuests(runId: string): Promise<Guest[]>;
   updateGuest(id: string, patch: Partial<Guest>): Promise<void>;

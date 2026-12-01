@@ -4,16 +4,20 @@ import { Empty, RunStatusPill, SetupNeeded } from "@/components/ui";
 import { getStore, kickTick, setupStatus } from "@/lib/runtime";
 import { fmtDateTimeIST } from "@/lib/time";
 import { counts } from "@/lib/views";
+import { isDemo } from "@/lib/demo";
+import type { Run } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Events · Basil & Brass" };
 
-const FILTERS: Record<string, (s: string) => boolean> = {
-  all: () => true,
-  live: (s) => s === "active" || s === "closing",
-  done: (s) => s === "closed",
-  blocked: (s) => s === "rejected",
-  replaced: (s) => s === "superseded",
+/** Demo runs are test data: every filter except "Demo" leaves them out. */
+const FILTERS: Record<string, (r: Run) => boolean> = {
+  all: (r) => !isDemo(r),
+  live: (r) => !isDemo(r) && (r.status === "active" || r.status === "closing"),
+  done: (r) => !isDemo(r) && r.status === "closed",
+  blocked: (r) => !isDemo(r) && r.status === "rejected",
+  replaced: (r) => !isDemo(r) && r.status === "superseded",
+  demo: (r) => isDemo(r),
 };
 
 export default async function Events({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
@@ -23,8 +27,8 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
   const store = getStore();
   kickTick();
   const runs = await store.listRuns(100);
-  const rows = await Promise.all(runs.filter((r) => FILTERS[f](r.status)).map(async (r) => ({ r, c: r.status === "rejected" ? null : counts(r, await store.getGuests(r.id)) })));
-  const n = (k: string) => runs.filter((r) => FILTERS[k](r.status)).length;
+  const rows = await Promise.all(runs.filter((r) => FILTERS[f](r)).map(async (r) => ({ r, c: r.status === "rejected" ? null : counts(r, await store.getGuests(r.id)) })));
+  const n = (k: string) => runs.filter((r) => FILTERS[k](r)).length;
   return (
     <>
       <AutoRefresh seconds={15} />
@@ -41,6 +45,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
           ["done", "Done"],
           ["blocked", "Blocked files"],
           ["replaced", "Replaced"],
+          ["demo", "Demo runs"],
         ].map(([k, label]) => (
           <Link key={k} href={`?show=${k}`} className={`chip ${f === k ? "on" : ""}`}>
             {label} {n(k)}

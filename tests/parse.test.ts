@@ -127,6 +127,10 @@ describe("rejections (D1-D11)", () => {
     const r = bad(parseWorkbook(xlsx({ Guests: [["guest_id", "name"], ["G1", "A"]], Event: [EVENT_HEADERS, eventRow()] })));
     expect(r.errors[0].message).toMatch(/missing the column 'email'/);
   });
+  it("event_id SAMPLE is reserved for the built-in demo", () => {
+    const r = bad(parseWorkbook(makeFile([["G1", "A", "a@x.com", ""]], { event_id: "sample" })));
+    expect(r.errors[0].message).toMatch(/reserved for the built-in demo/);
+  });
   it("empty event_id", () => {
     const r = bad(parseWorkbook(makeFile([["G1", "A", "a@x.com", ""]], { event_id: "" })));
     expect(r.errors[0].field).toBe("event_id");

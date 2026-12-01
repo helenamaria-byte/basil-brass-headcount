@@ -210,6 +210,17 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 .result.bad b { color: var(--coral); }
 .fixes { margin: 10px 0; padding-left: 20px; display: grid; gap: 6px; }
 
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 28px 0 20px; overflow-x: auto; scrollbar-width: none; }
+.tab { padding: 10px 16px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; font-size: 15px; }
+.tab:hover { text-decoration: none; color: var(--ink); }
+.tab.on { color: var(--brass); border-bottom-color: var(--brass); font-weight: 600; }
+
+.convo { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+.convo-list { padding: 8px; max-height: 640px; overflow-y: auto; }
+.convo-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; }
+.convo-item:hover { text-decoration: none; background: var(--card-2); }
+.convo-item.on { background: var(--card-2); outline: 1px solid var(--line-2); }
+
 .how { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
 .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 14px; }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; font-size: 14px; color: var(--ink-2); }
@@ -258,13 +269,15 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 }
 
 @media (max-width: 980px) {
+  .convo { grid-template-columns: 1fr; }
+  .convo-list { max-height: 260px; }
   .g3, .g-main, .g-wide { grid-template-columns: 1fr; }
   .g2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
   .top .wrap { height: auto; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-  .nav { order: 3; width: 100%; justify-content: space-between; margin: 0; }
+  .nav { order: 3; width: 100%; justify-content: flex-start; margin: 0; overflow-x: auto; scrollbar-width: none; }
   .nav a { padding: 7px 10px; font-size: 14px; }
   .top .btn.light { margin-left: auto; padding: 8px 14px; }
   .card { padding: 18px; border-radius: 18px; }

@@ -1,4 +1,4 @@
-import { partySize } from "./seating";
+import { formatReport, partySize, seat } from "./seating";
 import { reminderDueTimes } from "./engine";
 import type { Store } from "./store/types";
 import type { Guest, LogEntry, Message, Run } from "./types";
@@ -157,6 +157,8 @@ export interface RunView {
   logs: LogEntry[];
   next: { title: string; at: string | null };
   emailsByKind: Record<string, number>;
+  /** While RSVPs are open: the exact report the host would get if the window closed now. */
+  preview: string | null;
 }
 
 export async function loadRunView(store: Store, runId: string): Promise<RunView | null> {
@@ -165,7 +167,8 @@ export async function loadRunView(store: Store, runId: string): Promise<RunView 
   const [guests, messages, logs] = await Promise.all([store.getGuests(run.id), store.getMessages(run.id), store.getLogs(run.id, 300)]);
   const emailsByKind: Record<string, number> = {};
   for (const m of messages) if (m.direction === "out" && m.status === "sent") emailsByKind[m.kind] = (emailsByKind[m.kind] ?? 0) + 1;
-  return { run, counts: counts(run, guests), guests: guestRows(run, guests, messages), messages, logs, next: nextAction(run, guests), emailsByKind };
+  const preview = run.status === "active" && guests.length ? formatReport(guests, seat(guests, run.capacity ?? 0)) : null;
+  return { run, counts: counts(run, guests), guests: guestRows(run, guests, messages), messages, logs, next: nextAction(run, guests), emailsByKind, preview };
 }
 
 /** Public JSON shape for GET /api/events/:runId (stable for the grader). */

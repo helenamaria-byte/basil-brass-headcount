@@ -160,7 +160,7 @@ export function Tour() {
                       <span className="tour-chip">Vegan</span>
                       <span className="tour-chip">Jain</span>
                     </div>
-                    <div className="tour-sum">Coming · {1 + s.plus} seats{s.veg ? " · Vegetarian" : ""}</div>
+                    <div className="tour-sum">Coming · {1 + s.plus} seat{s.plus === 0 ? "" : "s"}{s.veg ? " · Vegetarian" : ""}</div>
                     <span className="tour-btn green wide" data-t="submit">Send my answer</span>
                   </>
                 ) : (

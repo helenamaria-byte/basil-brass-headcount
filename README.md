@@ -134,12 +134,16 @@ All defaults live in [`src/lib/config.ts`](src/lib/config.ts) so one line change
 
 ## Screens
 
-The host has three moments (hand over the list, glance while it runs, get the number), so the UI is two screens that read top to bottom. The rules' nuance shows up as plain sentences only when it applies.
+Layered: the first page is simple, and the depth lives one click behind it.
 
-1. **Home:** one drop zone. The file is checked in place: either "Looks good: 48 guests, 60 seats. Invitations are going out now" with **Open event**, or "Nothing was sent. Fix these things" with every problem in plain words. Below: **Needs you** (silent VIPs, blocked files, escalations) and **Your events**, one line each.
-2. **Event:** one big number and one sentence ("32 of 60 seats taken. 14 guests haven't replied; we'll remind them at 6:15"). Then **Needs you**, then **Guests**: name, status, what they said, what the desk did; tap a guest to see the email thread and what the desk understood. **Details** (timeline, seat plan, settings, the exact host email) is folded away. When RSVPs close, the same page becomes the result: the headcount, dietary needs, **Copy for caterer** and **Download CSV**.
-
-Footer links: All guests · Reports · Activity & scheduler (`/status`, every send and receive plus the last scheduler tick).
+- **Home:** one drop zone, checked in place ("Looks good: 48 guests, 60 seats. Invitations are going out now" or "Nothing was sent. Fix these things"), then **Needs you** (silent VIPs, blocked files, escalations) and **Your events**, one line each.
+- **Event page:** first the answer in one glance: one big number, one sentence ("32 of 60 seats taken. 14 guests haven't replied; we'll remind them at 6:15"), and a progress stepper. When RSVPs close it becomes the result, with **Copy for caterer** and **Download CSV**. Then tabs:
+  - **Overview:** needs-you list, replies ring, what the desk is doing next (with countdown) and has done, VIP list, seat plan, settings and warnings.
+  - **Guests:** filters (coming, asked to confirm, waiting, waitlisted, not coming, VIP); dietary, their words and what the desk did for every guest.
+  - **Conversations:** pick a guest, see the whole thread and what the desk understood from each reply (and whether Gemini or the rules read it).
+  - **Activity:** every send, receive and decision.
+  - **Report:** while live, a preview of the exact host email "if RSVPs closed now"; after close, the email itself, VIP escalations and the waitlist.
+- **Events** (filter by live / done / blocked / replaced, with per-event breakdowns) · **Guests** across events · **Reports** (totals and dietary across events) · **How it works** (the four jobs, a sample report, every rule in plain words) · **Activity & scheduler** (`/status`).
 
 ---
 

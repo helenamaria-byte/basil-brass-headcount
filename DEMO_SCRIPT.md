@@ -39,13 +39,15 @@ One big number and one sentence: how many seats are taken, who hasn't replied, a
 
 *Back on the event page (it updates itself within a minute).*
 
-Each guest has one line: what they said, and what the desk did about it. Neha: "Noted 2 seats, 2 Vegetarian." Kavya: "They weren't sure, so we asked them once to confirm." Arjun: "Declined. We won't email them again."
+The top still answers the only question that matters: how many seats are taken. The depth sits in the tabs below.
 
-*Tap Neha's row.* Here's the whole email thread: our invitation, her reply, what the desk understood, and the answer it sent back in the same thread. Reading free text is the only AI step; everything else is plain rules.
+*Open the Guests tab.* One line per guest: what they said, and what the desk did. Neha: noted 2 seats, 2 Vegetarian. Kavya: asked once to confirm. Arjun: declined, won't be emailed again.
 
-*Reply to Kavya's clarifying email:* "Yes, just me." *(Her line flips to attending.)*
+*Click Neha's name (opens Conversations).* The whole thread: our invitation, her reply, what the desk understood (and that Gemini read it), and the answer it sent back in the same thread. Reading free text is the only AI step; everything else is plain rules.
 
-*Point at "Needs you".* Rohan is a VIP and hasn't replied. That's the only thing the page asks me to care about. He got one reminder after two minutes, and never more than two.
+*Reply to Kavya's clarifying email:* "Yes, just me." *(Her status flips to Coming.)*
+
+*Open Overview.* Rohan is a VIP and hasn't replied, so he's flagged at the top. The panel shows the desk's next step, a reminder with a countdown, and never more than two. *Open the Report tab:* this is exactly the email I'd get if RSVPs closed right now.
 
 ## 4. The result (45 s)
 

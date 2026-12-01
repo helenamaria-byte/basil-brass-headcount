@@ -1,21 +1,7 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-
-export function Nav() {
-  const p = usePathname() || "/";
-  const on = (href: string) => (href === "/" ? p === "/" : p.startsWith(href)) ? "on" : "";
-  return (
-    <nav className="nav" aria-label="Main">
-      <Link className={on("/")} href="/">Home</Link>
-      <Link className={on("/events")} href="/events">Events</Link>
-      <Link className={on("/guests")} href="/guests">Guests</Link>
-      <Link className={on("/reports")} href="/reports">Reports</Link>
-    </nav>
-  );
-}
 
 /** Re-renders the server page every few seconds while the tab is visible, so live state stays current. */
 export function AutoRefresh({ seconds = 12 }: { seconds?: number }) {

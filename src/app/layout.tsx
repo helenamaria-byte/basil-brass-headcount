@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Fraunces, Inter } from "next/font/google";
-import { Nav } from "@/components/client";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
@@ -24,16 +23,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="logo">
               BASIL &amp; BRASS
             </Link>
-            <Nav />
-            <Link href="/new" className="btn light">
+            <Link href="/#upload" className="btn light small" style={{ marginLeft: "auto" }}>
               + New event
             </Link>
           </div>
         </header>
         <main className="wrap">{children}</main>
         <footer className="wrap foot">
-          The desk emails guests and the host only. It never contacts the caterer: the host stays the human check. ·{" "}
-          <Link href="/status">Activity &amp; scheduler</Link> · Times in IST
+          The desk emails guests and the host only, never the caterer: you check the number and pass it on. Times in IST.
+          <br />
+          <Link href="/guests">All guests</Link> · <Link href="/reports">Reports</Link> · <Link href="/status">Activity &amp; scheduler</Link>
         </footer>
       </body>
     </html>

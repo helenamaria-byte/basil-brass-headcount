@@ -97,6 +97,8 @@ export interface GuestRow {
   do_not_contact: boolean;
   undeliverable: boolean;
   reminders: number;
+  state: Guest["state"];
+  invited: boolean;
 }
 
 export function guestRows(run: Run, guests: Guest[], messages: Message[]): GuestRow[] {
@@ -124,6 +126,8 @@ export function guestRows(run: Run, guests: Guest[], messages: Message[]): Guest
       do_not_contact: g.do_not_contact,
       undeliverable: g.undeliverable,
       reminders: g.reminders_sent,
+      state: g.state,
+      invited: Boolean(g.invited_at),
     };
   });
 }

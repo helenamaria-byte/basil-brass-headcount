@@ -44,6 +44,8 @@ export default async function Home() {
   for (const m of recentEsc) {
     const r = shown.find((x) => x.id === m.run_id);
     if (!r) continue;
+    // An alert about an older upload of the same event is stale once a newer one exists.
+    if (shown.some((x) => x.event_id === r.event_id && x.created_at > r.created_at)) continue;
     const key = `${r.id}:esc:${m.guest_id}`;
     if (seen.has(key)) continue;
     seen.add(key);

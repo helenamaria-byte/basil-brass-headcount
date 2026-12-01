@@ -11,10 +11,10 @@ export default function TourPage() {
           ← Home
         </Link>
         <h1 className="display" style={{ marginBottom: 6 }}>
-          The whole flow in 45 seconds
+          The whole flow, front and back, in about a minute
         </h1>
         <p className="sub" style={{ margin: 0 }}>
-          Watch the cursor: upload, confirm, guests reply, the desk understands, seating, final headcount, Excel for the caterer.
+          Watch the cursor: upload, the email going out through Gmail, a guest's inbox and reply, the desk reading it, the live summary, the final headcount, and the Excel the host sends to the caterer.
         </p>
       </div>
       <Tour />

@@ -294,7 +294,44 @@ pre.report { font-family: var(--mono); font-size: 13px; line-height: 1.6; backgr
 .tour-cursor { position: absolute; z-index: 5; pointer-events: none; transition: left .8s cubic-bezier(.4,.1,.2,1), top .8s cubic-bezier(.4,.1,.2,1); transform: translate(-3px, -3px); filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 .tour-ripple { position: absolute; left: -10px; top: -10px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--brass); animation: ripple .5s ease-out forwards; }
 @keyframes ripple { from { transform: scale(.3); opacity: 1; } to { transform: scale(2); opacity: 0; } }
-@media (max-width: 720px) { .tour-two { grid-template-columns: 1fr; } .tour-stage { padding: 14px; min-height: 560px; } }
+.tour-stack { display: grid; gap: 12px; align-content: start; }
+.tour-pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; background: rgba(143,180,232,.07); border: 1px dashed rgba(143,180,232,.45); border-radius: 10px; padding: 7px 10px; }
+.tour-pipe-l { color: var(--blue); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 10px; margin-right: 4px; }
+.tour-node { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); transition: all .35s; }
+.tour-node:not(:last-child)::after { content: " →"; color: var(--muted); }
+.tour-node.now { color: var(--brass); border-color: var(--brass); }
+.tour-node.done { color: var(--green); border-color: rgba(111,211,154,.5); background: rgba(111,211,154,.08); }
+.gm { background: #fff; color: #202124; border-radius: 12px; overflow: hidden; border: 1px solid #dadce0; font-family: var(--body); min-width: 0; animation: story-in .45s ease both; }
+.gm-bar { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; background: #f6f8fc; border-bottom: 1px solid #e0e3e7; font-size: 13px; color: #5f6368; }
+.gm-bar b { color: #202124; }
+.gm-row { display: grid; grid-template-columns: 190px 1fr auto; gap: 12px; padding: 11px 14px; border-bottom: 1px solid #eef0f2; font-size: 13px; align-items: center; }
+.gm-row span { color: #3c4043; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-row i { font-style: normal; color: #5f6368; font-size: 12px; }
+.gm-row.new { background: #eef4ff; font-weight: 600; animation: story-in .5s ease both; }
+.gm-compose { padding: 14px; display: grid; gap: 8px; justify-items: start; font-size: 13px; }
+.gm-to { color: #5f6368; border-bottom: 1px solid #eef0f2; width: 100%; padding-bottom: 6px; }
+.gm-body { font-size: 15px; padding: 10px 0; color: #202124; }
+.tour-mail.light { background: #fff; color: #1d2a22; border-color: #e8e1d0; border-left: 5px solid #2f5d3a; }
+.tour-mail.light .tour-mut, .tour-hint { color: #5b6659; font-size: 13px; }
+.tour-mail.light .tour-serif { color: #2f5d3a; }
+.tour-q { font-weight: 700; font-size: 16px; color: #1d2a22; }
+.tour-rows.dark span { color: #5b6659; }
+.tour-rows.dark b { color: #1d2a22; }
+.tour-mail.light .tour-line, .tour-mail.light .tour-sum { color: #1d2a22; }
+.tour-mail.light .tour-sum { background: #f6f1e8; }
+.tour-mail.light .tour-chip { border-color: #cdd8c8; color: #1d2a22; }
+.tour-mail.light .tour-chip.on { background: #2f5d3a; color: #fff; }
+.tour-btn.white { background: #fff; color: #1d2a22; border-color: #d9d2bd; }
+.tour-btn.blue { background: #0b57d0; color: #fff; }
+.tour-ok.dark { color: #1e7a45; }
+.tour-pre.dark { background: #f6f1e8; color: #1d2a22; }
+.tour-chipline { color: var(--brass); font-size: 13px; }
+.tour-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tour-stats > div { background: var(--bg-2); border-radius: 10px; padding: 8px 10px; }
+.tour-stats b { font-family: var(--display); font-size: 26px; display: block; line-height: 1.1; }
+.tour-stats span { font-size: 11px; color: var(--muted); }
+.tour-file small { color: var(--muted); }
+@media (max-width: 720px) { .gm-row { grid-template-columns: 1fr; gap: 2px; } .tour-two { grid-template-columns: 1fr; } .tour-stage { padding: 14px; min-height: 560px; } }
 
 /* Guest RSVP page: light, big touch targets, mobile first */
 .rs-page { position: fixed; inset: 0; overflow-y: auto; background: #f6f1e8; color: #1d2a22; font-family: var(--body); z-index: 100; padding: 18px 12px 40px; }
